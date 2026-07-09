@@ -1,15 +1,17 @@
-﻿using System.Collections.Generic;
-using System.Threading.Tasks;
+﻿using System.Linq.Expressions;
 
 namespace RealEstateApp.Core.Domain.Interfaces
 {
+
     public interface IGenericRepository<T> where T : class
     {
-        Task<List<T>> GetAllAsync();
-        Task<T> GetByIdAsync(int id);
-        Task AddAsync(T entity);
+        Task<T> AddAsync(T entity);
         Task UpdateAsync(T entity);
         Task DeleteAsync(T entity);
-        Task SaveChangesAsync();
+        Task<List<T>> GetAllAsync();
+        Task<T?> GetByIdAsync(int id);
+        Task<IReadOnlyList<T>> GetAllListWithIncludeAsync(params Expression<Func<T, object>>[] includes);
+        IQueryable<T> GetAllQuery();
+        IQueryable<T> GetAllQueryWithInclude(params Expression<Func<T, object>>[] includes);
     }
 }
