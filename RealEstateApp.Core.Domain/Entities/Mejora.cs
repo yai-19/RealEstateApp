@@ -9,5 +9,5 @@ public class Mejora
 
 
     //nav pen a descomentar
-    //public ICollection<PropiedadMejora> PropiedadMejoras { get; set; } = new List<PropiedadMejora>();
+    public ICollection<PropiedadMejora> PropiedadMejoras { get; set; } = new List<PropiedadMejora>();
 }

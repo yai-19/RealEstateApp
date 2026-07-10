@@ -1,4 +1,6 @@
 ﻿
+using RealEstateApp.Core.Application.Dtos;
+
 namespace RealEstateApp.Core.Application.Interfaces
 {
     public interface IAccountService
@@ -8,5 +10,6 @@ namespace RealEstateApp.Core.Application.Interfaces
         //Task<(bool Exito, string Mensaje)> RegistrarAdminAsync(SolicitudRegistroAdmin solicitud);
         //Task<bool> UsuarioExisteAsync(string usuario);
         //Task<bool> CorreoExisteAsync(string correo);
+        Task<List<AgenteDto>> GetAllAgentesAsync();
     }
 }
