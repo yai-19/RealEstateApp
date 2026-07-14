@@ -1,7 +1,18 @@
+using RealEstateApp.Core.Application;
+using RealEstateApp.Infrastructure.Identity;
+using RealEstateApp.Infrastructure.Persistence;
+using RealEstateApp.Infrastructure.Shared;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+builder.Services.AddPersistenceLayerIoc(builder.Configuration);
+builder.Services.AddApplicationLayerIoc();
+builder.Services.AddIdentityLayerIocForWebApp(builder.Configuration);
+builder.Services.AddSharedLayerIoc(builder.Configuration);
+builder.Services.AddSingleton<IHttpContextAccessor, HttpContextAccessor>();
 
 var app = builder.Build();
 

@@ -3,55 +3,22 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using RealEstateApp.Infrastructure.Identity.Entities;
 
-namespace RealEstateApp.Infrastructure.Identity.Contexts
+namespace RealEstateApp.Infrastructure.Identity.Contexts;
+
+public class IdentityContext : IdentityDbContext<AppUser>
 {
-    public class IdentityContext : IdentityDbContext<UsuarioAplicacion>
+    public IdentityContext(DbContextOptions<IdentityContext> options) : base(options) { }
+    
+    protected override void OnModelCreating(ModelBuilder builder)
     {
-        public IdentityContext(DbContextOptions<IdentityContext> options) : base(options)
-        {
-        }
+        //FLUENT API
+        base.OnModelCreating(builder);
+        builder.HasDefaultSchema("Identity");
 
-        protected override void OnModelCreating(ModelBuilder builder)
-        {
-            // Always call the base first when overriding IdentityDbContext
-            base.OnModelCreating(builder);
-
-            builder.HasDefaultSchema("Identity");
-
-            builder.Entity<UsuarioAplicacion>(entity =>
-            {
-                entity.ToTable(name: "Users");
-            });
-
-            builder.Entity<IdentityRole>(entity =>
-            {
-                entity.ToTable(name: "Roles");
-            });
-
-            builder.Entity<IdentityUserRole<string>>(entity =>
-            {
-                entity.ToTable(name: "UserRoles");
-            });
-
-            builder.Entity<IdentityUserLogin<string>>(entity =>
-            {
-                entity.ToTable(name: "UserLogins");
-            });
-
-            builder.Entity<IdentityRoleClaim<string>>(entity =>
-            {
-                entity.ToTable(name: "RoleClaims");
-            });
-
-            builder.Entity<IdentityUserClaim<string>>(entity =>
-            {
-                entity.ToTable(name: "UserClaims");
-            });
-
-            builder.Entity<IdentityUserToken<string>>(entity =>
-            {
-                entity.ToTable(name: "UserTokens");
-            });
-        }
+        builder.Entity<AppUser>().ToTable("Users");
+        builder.Entity<IdentityRole>().ToTable("Roles");
+        builder.Entity<IdentityUserRole<string>>().ToTable("UserRoles");
+        builder.Entity<IdentityUserLogin<string>>().ToTable("UserLogins");
     }
+    
 }
