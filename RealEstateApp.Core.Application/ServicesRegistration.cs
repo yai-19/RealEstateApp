@@ -11,7 +11,6 @@ namespace RealEstateApp.Core.Application
         public static void AddApplicationLayerIoc(this IServiceCollection services)
         {
             #region Services IOC
-            //services.AddScoped<IAccountService, AccountService>();
             services.AddScoped<IPropiedadService, PropiedadService>();
             services.AddScoped<ITipoPropiedadService, TipoPropiedadService>();
             services.AddScoped<ITipoVentaService, TipoVentaService>();
