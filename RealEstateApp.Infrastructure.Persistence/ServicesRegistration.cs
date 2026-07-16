@@ -30,15 +30,17 @@ namespace RealEstateApp.Infrastructure.Persistence
                     contextLifetime: ServiceLifetime.Scoped,
                     optionsLifetime: ServiceLifetime.Scoped
                 );
+           
+            }
+
             #endregion
 
-                #region Repositories IOC
-                services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-                services.AddScoped<IPropiedadRepository, PropiedadRepository>();
-                services.AddScoped<IOfertaRepository, OfertaRepository>();
-                services.AddScoped<IMensajeRepository, MensajeRepository>();
-                #endregion
-            }
+            #region Repositories IOC
+            services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
+            services.AddScoped<IPropiedadRepository, PropiedadRepository>();
+            services.AddScoped<IOfertaRepository, OfertaRepository>();
+            services.AddScoped<IMensajeRepository, MensajeRepository>();
+            #endregion
         }
     }
 }
