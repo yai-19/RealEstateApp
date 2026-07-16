@@ -1,5 +1,6 @@
-﻿using AutoMapper;
+using AutoMapper;
 using RealEstateApp.Core.Application.Dtos.Mejora;
+using RealEstateApp.Core.Application.ViewModels;
 using RealEstateApp.Core.Domain.Entities;
 
 namespace RealEstateApp.Core.Application.Mappings.EntitiesAndDto
@@ -15,6 +16,10 @@ namespace RealEstateApp.Core.Application.Mappings.EntitiesAndDto
                 .ReverseMap();
 
             CreateMap<ActualizarMejoraDto, Mejora>()
+                .ReverseMap();
+
+            CreateMap<Mejora, MantenimientoMejoraVm>()
+                .ForMember(dest => dest.CantidadPropiedadesAsociadas, opt => opt.MapFrom(src => src.PropiedadMejoras.Count))
                 .ReverseMap();
         }
     }

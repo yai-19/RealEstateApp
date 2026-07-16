@@ -1,4 +1,4 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection;
 using RealEstateApp.Core.Application.Interfaces;
 using RealEstateApp.Core.Application.Services;
 using System.Reflection;
@@ -15,6 +15,7 @@ namespace RealEstateApp.Core.Application
             services.AddScoped<ITipoPropiedadService, TipoPropiedadService>();
             services.AddScoped<ITipoVentaService, TipoVentaService>();
             services.AddScoped<IMejoraService, MejoraService>();
+            services.AddScoped<IOfertaService, OfertaService>();
             #endregion
 
             #region AutoMapper
