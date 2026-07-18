@@ -2,7 +2,7 @@ namespace RealEstateApp.Core.Domain.Entities;
 
 public class TipoVenta
 {
-    public int id { get; set; } 
+    public int Id { get; set; } 
     public required string Nombre { get; set; } 
     public required string Descripcion { get; set; }
 
