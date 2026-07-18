@@ -1,5 +1,7 @@
-﻿
+﻿using RealEstateApp.Core.Application.Dtos.Mejora;
+
 namespace RealEstateApp.Core.Application.Dtos.Propiedad
+
 {
     public class RespuestaPropiedadDto
     {
@@ -24,12 +26,5 @@ namespace RealEstateApp.Core.Application.Dtos.Propiedad
     {
         public int Id { get; set; }
         public string Url { get; set; } = null!;
-    }
-
-    public class RespuestaMejoraDto
-    {
-        public int Id { get; set; }
-        public string Nombre { get; set; } = null!;
-        public string Descripcion { get; set; } = null!;
     }
 }
