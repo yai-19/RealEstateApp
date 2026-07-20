@@ -28,7 +28,7 @@ namespace RealEstateApi.Controllers.v1
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(IEnumerable<RespuestaTipoVentaDto>))]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> Get()
+        public async Task<IActionResult> GetAll()
         {
             try
             {
@@ -59,7 +59,7 @@ namespace RealEstateApi.Controllers.v1
         [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(RespuestaTipoVentaDto))]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> Get(int id)
+        public async Task<IActionResult> GetById(int id)
         {
             try
             {
@@ -107,14 +107,15 @@ namespace RealEstateApi.Controllers.v1
 
                 _logger.LogInformation("Tipo de venta creado correctamente.");
 
-                return CreatedAtAction(nameof(Get),
+                return CreatedAtAction(
+                    nameof(GetById),
                     new { id },
                     new
                     {
-                        mensaje = "Tipo de venta creado correctamente.",
-                        id
+                     mensaje = "Tipo de venta creado correctamente.",
+                     id
                     });
-            }
+                }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error creando tipo de venta.");

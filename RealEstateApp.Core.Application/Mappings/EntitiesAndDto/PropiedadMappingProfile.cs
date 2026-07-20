@@ -1,5 +1,6 @@
 using AutoMapper;
 using RealEstateApp.Core.Application.Dtos.Propiedad;
+using RealEstateApp.Core.Application.Dtos.Mejora;
 using RealEstateApp.Core.Domain.Entities;
 
 

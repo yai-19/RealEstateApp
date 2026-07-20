@@ -9,10 +9,10 @@ public class PropiedadService : GenericService<Propiedad>, IPropiedadService
 {
     private readonly IPropiedadRepository _propiedadRepository;
 
-    public PropiedadService(IPropiedadRepository repository, IMapper mapper)
-        : base(repository, mapper)
+    public PropiedadService(IGenericRepository<Propiedad> repository, IMapper mapper): base(repository, mapper)
     {
-        _propiedadRepository = repository;
+        _propiedadRepository = repository as IPropiedadRepository 
+            ?? throw new InvalidOperationException("Repository is not IPropiedadRepository");
     }
 
     public async Task<bool> CodigoExisteAsync(string codigo)
@@ -23,9 +23,9 @@ public class PropiedadService : GenericService<Propiedad>, IPropiedadService
     public async Task<List<RealEstateApp.Core.Application.ViewModels.Propiedades.PropertyViewModel>> GetAllWithFiltersAsync(RealEstateApp.Core.Application.ViewModels.Propiedades.PropertyFilterViewModel filters)
     {
         var propiedades = await _propiedadRepository.GetAllListWithIncludeAsync(
-            p => p.TipoPropiedad,
-            p => p.TipoVenta,
-            p => p.ImagenesPropiedades
+            p => p.TipoPropiedad!,
+            p => p.TipoVenta!,
+            p => p.ImagenesPropiedades!
         );
 
         if (!string.IsNullOrEmpty(filters.Codigo))
@@ -98,9 +98,9 @@ public class PropiedadService : GenericService<Propiedad>, IPropiedadService
     public async Task<List<RealEstateApp.Core.Application.ViewModels.Propiedades.PropertyViewModel>> GetPropertiesByAgentIdAsync(string agentId)
     {
         var propiedades = await _propiedadRepository.GetAllListWithIncludeAsync(
-            p => p.TipoPropiedad,
-            p => p.TipoVenta,
-            p => p.ImagenesPropiedades
+            p => p.TipoPropiedad!,
+            p => p.TipoVenta!,
+            p => p.ImagenesPropiedades!
         );
 
         return propiedades.Where(p => p.AgenteId == agentId).Select(p => new RealEstateApp.Core.Application.ViewModels.Propiedades.PropertyViewModel

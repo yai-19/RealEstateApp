@@ -34,7 +34,7 @@ namespace RealEstateApp.Infrastructure.Identity.Service
                 return response;
             }
 
-            var result = await _signInManager.PasswordSignInAsync(user.UserName, request.Clave, false, lockoutOnFailure: false);
+            var result = await _signInManager.PasswordSignInAsync(user.UserName ?? "", request.Clave, false, lockoutOnFailure: false);
             if (!result.Succeeded)
             {
                 response.TieneError = true;
@@ -49,8 +49,8 @@ namespace RealEstateApp.Infrastructure.Identity.Service
             }
 
             response.Id = user.Id;
-            response.Correo = user.Email;
-            response.NombreUsuario = user.UserName;
+            response.Correo = user.Email ?? "";
+            response.NombreUsuario = user.UserName ?? "";
             
             var rolesList = await _userManager.GetRolesAsync(user).ConfigureAwait(false);
             response.Roles = rolesList.ToList();

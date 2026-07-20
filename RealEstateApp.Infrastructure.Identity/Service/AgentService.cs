@@ -44,9 +44,9 @@ namespace RealEstateApp.Infrastructure.Identity.Service
                     Id = a.Id,
                     Nombre = a.Nombre,
                     Apellido = a.Apellido,
-                    Correo = a.Email,
-                    Telefono = a.PhoneNumber,
-                    FotoUrl = a.ImagenPerfil,
+                    Correo = a.Email ?? "",
+                    Telefono = a.PhoneNumber ?? "",
+                    FotoUrl = a.ImagenPerfil ?? "",
                     EsActivo = a.EstaActivo,
                     CantidadPropiedades = count
                 });

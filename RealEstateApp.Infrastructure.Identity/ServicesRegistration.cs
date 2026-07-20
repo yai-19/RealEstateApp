@@ -1,10 +1,12 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using Newtonsoft.Json;
+using RealEstateApp.Core.Application.Interfaces;
 using RealEstateApp.Infrastructure.Identity.Contexts;
 using RealEstateApp.Infrastructure.Identity.Entities;
 using RealEstateApp.Infrastructure.Identity.Seeds;
@@ -79,14 +81,51 @@ namespace RealEstateApp.Infrastructure.Identity
                         af.Response.StatusCode = 500;
                         af.Response.ContentType = "text/plain";
                         return af.Response.WriteAsync(af.Exception.Message.ToString());
+                    },
+                    OnChallenge = c =>
+                    {
+                        c.HandleResponse();
+
+                        c.Response.StatusCode = 401;
+                        c.Response.ContentType = "application/json";
+
+                        var result = JsonConvert.SerializeObject(
+                            new
+                            {
+                                HasError = true,
+                                Error = "You are not Authorized"
+                            }
+                        );
+
+                        return c.Response.WriteAsync(result);
+                    },
+
+                    OnForbidden = c =>
+                    {
+                        c.Response.StatusCode = 403;
+                        c.Response.ContentType = "application/json";
+
+                        var result = JsonConvert.SerializeObject(
+                            new
+                            {
+                                HasError = true,
+                                Error = "You are not Authorized to access this resource"
+                            }
+                        );
+
+                        return c.Response.WriteAsync(result);
                     }
                 };
+            }).AddCookie(IdentityConstants.ApplicationScheme, opt =>
+            {
+                opt.ExpireTimeSpan = TimeSpan.FromMinutes(180);
             });
+        
             #endregion
 
             #region Services
             services.AddScoped<AuthService>();
-            services.AddScoped<AccountService>();
+            services.AddScoped<IAccountService, AccountService>();
             #endregion
 
             return services;
@@ -143,6 +182,7 @@ namespace RealEstateApp.Infrastructure.Identity
             services.AddScoped<AccountService>();
             services.AddTransient<RealEstateApp.Core.Application.Interfaces.Services.IServicioCuentas, RealEstateApp.Infrastructure.Identity.Service.ServicioCuentas>();
             services.AddTransient<RealEstateApp.Core.Application.Interfaces.Services.IAgentService, RealEstateApp.Infrastructure.Identity.Service.AgentService>();
+            services.AddScoped<IAccountService, AccountService>();
             #endregion
 
             return services;

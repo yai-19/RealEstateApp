@@ -32,7 +32,7 @@ namespace RealEstateApp.Infrastructure.Persistence
                 );
             }
             #endregion
-
+            
             #region Repositories IOC
             services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             services.AddScoped<IPropiedadRepository, PropiedadRepository>();

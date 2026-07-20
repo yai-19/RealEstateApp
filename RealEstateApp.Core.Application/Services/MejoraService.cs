@@ -21,7 +21,7 @@ public class MejoraService : GenericService<Mejora>,
         var mejoras = await _repository.GetAllListWithIncludeAsync(m => m.PropiedadMejoras);
         return mejoras.Select(m => new MejoraViewModel
         {
-            Id = m.id,
+            Id = m.Id,
             Nombre = m.Nombre,
             Descripcion = m.Descripcion,
             CantidadPropiedades = m.PropiedadMejoras?.Count ?? 0
@@ -36,7 +36,7 @@ public class MejoraService : GenericService<Mejora>,
             Descripcion = vm.Descripcion
         };
         var created = await _repository.AddAsync(mejora);
-        vm.Id = created.id;
+        vm.Id = created.Id;
         return vm;
     }
 
@@ -66,7 +66,7 @@ public class MejoraService : GenericService<Mejora>,
         if (mejora == null) return null!;
         return new SaveMejoraViewModel
         {
-            Id = mejora.id,
+            Id = mejora.Id,
             Nombre = mejora.Nombre,
             Descripcion = mejora.Descripcion
         };

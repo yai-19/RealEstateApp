@@ -9,7 +9,7 @@ namespace RealEstateApp.Infrastructure.Persistence.EntitiesConfigurations
         public void Configure(EntityTypeBuilder<TipoVenta> builder)
         {
             builder.ToTable("TiposVenta");
-            builder.HasKey(t => t.id);
+            builder.HasKey(t => t.Id);
 
             builder.Property(t => t.Nombre)
                 .IsRequired()

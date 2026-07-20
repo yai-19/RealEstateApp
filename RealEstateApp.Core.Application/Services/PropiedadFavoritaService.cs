@@ -20,13 +20,13 @@ namespace RealEstateApp.Core.Application.Services
 
         public async Task<List<PropertyViewModel>> GetFavoritesByUserIdAsync(string userId)
         {
-            var favs = await _favRepository.GetAllListWithIncludeAsync(f => f.Propiedad);
+            var favs = await _favRepository.GetAllListWithIncludeAsync(f => f.Propiedad!);
             var userFavs = favs.Where(f => f.ClienteId == userId).ToList();
 
             var properties = await _propiedadRepository.GetAllListWithIncludeAsync(
-                p => p.TipoPropiedad,
-                p => p.TipoVenta,
-                p => p.ImagenesPropiedades
+                p => p.TipoPropiedad!,
+                p => p.TipoVenta!,
+                p => p.ImagenesPropiedades!
             );
 
             var result = new List<PropertyViewModel>();

@@ -1,27 +1,34 @@
+using RealEstateApi.Extensions;
 using RealEstateApp.Core.Application;
+using RealEstateApp.Infrastructure.Identity;
 using RealEstateApp.Infrastructure.Persistence;
 using RealEstateApp.Infrastructure.Shared;
-using RealEstateApp.Infrastructure.Identity;
-using RealEstateApi.Extensions;
+using System.Text.Json.Serialization;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+builder.Services.AddControllers()
+    .AddJsonOptions(opt =>
+    {
+        opt.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+    });
 
-builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddPersistenceLayerIoc(builder.Configuration);
 builder.Services.AddApplicationLayerIoc();
 builder.Services.AddSharedLayerIoc(builder.Configuration);
+builder.Services.AddIdentityLayerIocForWebApi(builder.Configuration);
 builder.Services.AddOpenApi();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddHealthChecks();
 builder.Services.AddAppiVersioningExtension();
 builder.Services.AddSwaggerExtension();
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession();
 
 var app = builder.Build();
-#pragma warning disable S125 // Sections of code should not be commented out
 await app.Services.RunIdentitySeedAsync();
 
 // Configure the HTTP request pipeline.
@@ -30,7 +37,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerExtension(app);
     app.MapOpenApi();
 }
-#pragma warning restore S125 // Sections of code should not be commented out
 
 app.UseHttpsRedirection();
 

@@ -16,10 +16,10 @@ namespace RealEstateApp.Controllers
         private readonly IPropiedadFavoritaService _propiedadFavoritaService;
         private readonly ITipoPropiedadService _tipoPropiedadService;
         private readonly IMensajeService _mensajeService;
-        private readonly IOfertaService _ofertaService;
+        private readonly RealEstateApp.Core.Application.Interfaces.Services.IOfertaService _ofertaService;
         private readonly IAgentService _agentService;
 
-        public ClientController(IPropiedadService propiedadService, IPropiedadFavoritaService propiedadFavoritaService, ITipoPropiedadService tipoPropiedadService, IMensajeService mensajeService, IOfertaService ofertaService, IAgentService agentService)
+        public ClientController(IPropiedadService propiedadService, IPropiedadFavoritaService propiedadFavoritaService, ITipoPropiedadService tipoPropiedadService, IMensajeService mensajeService, RealEstateApp.Core.Application.Interfaces.Services.IOfertaService ofertaService, IAgentService agentService)
         {
             _propiedadService = propiedadService;
             _propiedadFavoritaService = propiedadFavoritaService;
@@ -29,7 +29,7 @@ namespace RealEstateApp.Controllers
             _agentService = agentService;
         }
 
-        private string GetUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier);
+        private string GetUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "";
 
         public async Task<IActionResult> Index(PropertyFilterViewModel filters)
         {
@@ -52,7 +52,7 @@ namespace RealEstateApp.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> ToggleFavorite(int propertyId, string returnUrl = null)
+        public async Task<IActionResult> ToggleFavorite(int propertyId, string? returnUrl = null)
         {
             await _propiedadFavoritaService.ToggleFavoriteAsync(propertyId, GetUserId());
             if (!string.IsNullOrEmpty(returnUrl)) return Redirect(returnUrl);
