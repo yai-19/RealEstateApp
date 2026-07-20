@@ -1,0 +1,39 @@
+@model RealEstateApp.Core.Application.ViewModels.Account.LoginViewModel
+
+@{
+    ViewData["Title"] = "Iniciar sesión";
+    ViewData["Crumb"] = "Público";
+}
+
+<div class="card panel" style="max-width:420px; margin: 0 auto;">
+    
+    <form asp-action="Login" method="post">
+        @if (Model != null && Model.TieneError)
+        {
+            <div class="alert alert-danger">
+                @Model.Error
+            </div>
+        }
+
+        <div class="field">
+            <label asp-for="Credencial">Correo o nombre de usuario <span class="req">*</span></label>
+            <input asp-for="Credencial" placeholder="correo@ejemplo.com o usuario" />
+            <span asp-validation-for="Credencial" class="req"></span>
+        </div>
+        
+        <div class="field">
+            <label asp-for="Clave">Contraseña <span class="req">*</span></label>
+            <input asp-for="Clave" placeholder="••••••••" />
+            <span asp-validation-for="Clave" class="req"></span>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-bottom:10px;">Iniciar sesión</button>
+        <a class="btn btn-ghost" style="width:100%; text-align:center;" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+    </form>
+    
+    <div class="footer-note">Redirección automática según el rol: Cliente → Home del cliente · Agente → Home del agente · Administrador → Home del administrador. Los usuarios con rol Desarrollador no pueden acceder a la WebApp.</div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

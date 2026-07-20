@@ -1,0 +1,71 @@
+@model List<RealEstateApp.Core.Application.ViewModels.Propiedades.PropertyViewModel>
+@{
+    ViewData["Title"] = "Propiedades del Agente";
+    ViewData["Crumb"] = "Público";
+    var agent = ViewBag.Agent as RealEstateApp.Core.Application.ViewModels.Account.AgentViewModel;
+}
+
+@if (agent != null)
+{
+    <div class="card panel" style="margin-bottom:20px; display:flex; gap:20px; align-items:center;">
+        <div class="avatar lg" style="background:var(--wine); background-image: url('@agent.FotoUrl'); background-size: cover; background-position: center;">
+            @if (string.IsNullOrEmpty(agent.FotoUrl))
+            {
+                <text>@agent.Nombre[0]@agent.Apellido[0]</text>
+            }
+        </div>
+        <div>
+            <h2 style="margin:0 0 4px;font-size:24px;">@agent.Nombre @agent.Apellido</h2>
+            <div style="color:var(--text-dim);font-size:14px;margin-bottom:8px;">Agente inmobiliario asociado</div>
+            <div style="display:flex;gap:16px;font-size:13.5px;">
+                <span>📞 @agent.Telefono</span>
+                <span>✉️ @agent.Correo</span>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="section-title">Propiedades disponibles (@Model.Count)</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div class="ic">🏠</div>
+        <h4>Este agente no tiene propiedades disponibles</h4>
+        <p>Vuelve a consultar más adelante o busca propiedades de otro agente.</p>
+        <a class="btn btn-primary mt-3" asp-action="Index">Ver todos los agentes</a>
+    </div>
+}
+else
+{
+    <div class="prop-grid">
+        @foreach (var p in Model)
+        {
+            <a class="card prop-card" asp-controller="Home" asp-action="PropertyDetails" asp-route-id="@p.Id" style="display:block; text-decoration:none; color:inherit;">
+                <div class="prop-thumb" style="background:var(--wine); background-image: url('@p.ImagenPrincipal'); background-size: cover; background-position: center;">
+                    @if (string.IsNullOrEmpty(p.ImagenPrincipal))
+                    {
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>
+                    }
+                    <span class="prop-ribbon">@p.TipoPropiedad</span>
+                </div>
+                <div class="prop-body">
+                    <div class="prop-code">COD. @p.Codigo · @p.TipoVenta</div>
+                    <div class="prop-title">@p.TipoPropiedad</div>
+                    <div class="prop-meta">
+                        @if (p.Habitaciones > 0)
+                        {
+                            <span>🛏 @p.Habitaciones hab.</span>
+                        }
+                        @if (p.Banos > 0)
+                        {
+                            <span>🛁 @p.Banos baños</span>
+                        }
+                        <span>▢ @p.Tamano m²</span>
+                    </div>
+                    <div class="prop-price">RD$ @p.Precio.ToString("N0")@(p.TipoVenta == "Alquiler" ? "/mes" : "")</div>
+                </div>
+            </a>
+        }
+    </div>
+}

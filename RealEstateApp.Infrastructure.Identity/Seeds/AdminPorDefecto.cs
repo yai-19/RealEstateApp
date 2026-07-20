@@ -6,17 +6,17 @@ namespace RealEstateApp.Infrastructure.Identity.Seeds
 {
     public static class AdminPorDefecto
     {
-        public static async Task SeedAsync(UserManager<UsuarioAplicacion> userManager, RoleManager<IdentityRole> roleManager)
+        public static async Task SeedAsync(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager)
         {
-            UsuarioAplicacion defaultUser = new()
+            AppUser defaultUser = new()
             {
                 UserName = "adminuser",
-                Email = "admin@realestateapp.com",
-                Nombre = "Admin",
-                Apellido = "Usuario",
+                Email = "adminuser@email.com",
+                Nombre = "John",
+                Apellido = "Doe",
                 EmailConfirmed = true,
                 PhoneNumberConfirmed = true,
-                EsActivo = true
+                EstaActivo = true
             };
 
             if (userManager.Users.All(u => u.Id != defaultUser.Id))

@@ -27,5 +27,16 @@ namespace RealEstateApp.Infrastructure.Persistence.Repositories
             return await _dbContext.Propiedades
                 .AnyAsync(p => p.Codigo == codigo);
         }
+
+        public async Task<Propiedad?> GetWithAllDetailsAsync(int id)
+        {
+            return await _dbContext.Propiedades
+                .Include(p => p.TipoPropiedad)
+                .Include(p => p.TipoVenta)
+                .Include(p => p.ImagenesPropiedades)
+                .Include(p => p.PropiedadMejoras)
+                    .ThenInclude(pm => pm.Mejora)
+                .FirstOrDefaultAsync(p => p.Id == id);
+        }
     }
 }

@@ -1,0 +1,31 @@
+@model RealEstateApp.Core.Application.ViewModels.Mejoras.SaveMejoraViewModel
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Crear Mejora" : "Editar Mejora";
+    ViewData["Crumb"] = "Catálogos > Mejoras";
+}
+
+<div class="card panel" style="max-width: 500px; margin: 0 auto;">
+    <h2 style="margin-top:0;">@(Model.Id == 0 ? "Nueva Mejora" : "Editar Mejora")</h2>
+    <p style="color:var(--text-dim); margin-bottom: 20px;">Complete los campos para @(Model.Id == 0 ? "crear una nueva" : "modificar la") mejora.</p>
+
+    <form method="post" asp-action="@(Model.Id == 0 ? "Create" : "Edit")" style="display:flex; flex-direction:column; gap:15px;">
+        @if(Model.Id != 0) { <input type="hidden" asp-for="Id" /> }
+        
+        <div class="input-group">
+            <label asp-for="Nombre">Nombre</label>
+            <input asp-for="Nombre" placeholder="Ej. Piscina">
+            <span asp-validation-for="Nombre" style="color: red; font-size: 12px;"></span>
+        </div>
+        
+        <div class="input-group">
+            <label asp-for="Descripcion">Descripción</label>
+            <input asp-for="Descripcion" placeholder="Breve descripción">
+            <span asp-validation-for="Descripcion" style="color: red; font-size: 12px;"></span>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top: 10px;">
+            <button type="submit" class="btn btn-primary" style="flex:1;">Guardar</button>
+            <a class="btn btn-secondary" asp-action="Index" style="flex:1; text-align:center;">Cancelar</a>
+        </div>
+    </form>
+</div>

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -133,14 +133,16 @@ namespace RealEstateApp.Infrastructure.Identity
             .AddCookie(IdentityConstants.ApplicationScheme, opt =>
             {
                 opt.ExpireTimeSpan = TimeSpan.FromMinutes(180);
-                opt.LoginPath = "/Login";
-                opt.AccessDeniedPath = "/Login/AccessDenied";
+                opt.LoginPath = "/Account/Login";
+                opt.AccessDeniedPath = "/Account/AccessDenied";
             });
             #endregion
 
             #region Services
             services.AddScoped<AuthService>();
             services.AddScoped<AccountService>();
+            services.AddTransient<RealEstateApp.Core.Application.Interfaces.Services.IServicioCuentas, RealEstateApp.Infrastructure.Identity.Service.ServicioCuentas>();
+            services.AddTransient<RealEstateApp.Core.Application.Interfaces.Services.IAgentService, RealEstateApp.Infrastructure.Identity.Service.AgentService>();
             #endregion
 
             return services;
@@ -154,9 +156,11 @@ namespace RealEstateApp.Infrastructure.Identity
             var userManager = servicesProvider.GetRequiredService<UserManager<AppUser>>();
             var roleManager = servicesProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-            await DefaultRoleSeed.SeedAsync(roleManager);
-            await DefaultAdminUser.SeedAsync(userManager);
-            await DefaultDeveloperUser.SeedAsync(userManager);
+            await RolesPorDefecto.SeedAsync(userManager, roleManager);
+            await AdminPorDefecto.SeedAsync(userManager, roleManager);
+            await DesarrolladorPorDefecto.SeedAsync(userManager, roleManager);
+            await AgentePorDefecto.SeedAsync(userManager, roleManager);
+            await ClientePorDefecto.SeedAsync(userManager, roleManager);
         }
 
         #region Private Methods

@@ -1,0 +1,27 @@
+@{
+    ViewData["Title"] = "Acceso denegado";
+    ViewData["Crumb"] = "Cuenta";
+}
+
+<div class="card panel" style="max-width: 500px; margin: 40px auto; text-align: center;">
+    <div class="ic" style="color: #d9363e; font-size:40px; margin-bottom:15px;">🚫</div>
+    <h2 style="margin-top:0;">Acceso denegado</h2>
+    <p style="color:var(--text-dim); margin-bottom: 20px;">No tienes permisos para acceder a esta sección.</p>
+    
+    @if (User.IsInRole("Administrador"))
+    {
+        <a class="btn btn-primary" asp-controller="Administrador" asp-action="Index">Volver a mi panel</a>
+    }
+    else if (User.IsInRole("Agente"))
+    {
+        <a class="btn btn-primary" asp-controller="Agente" asp-action="Index">Volver a mi panel</a>
+    }
+    else if (User.IsInRole("Cliente"))
+    {
+        <a class="btn btn-primary" asp-controller="Client" asp-action="Index">Volver a mi panel</a>
+    }
+    else
+    {
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+    }
+</div>

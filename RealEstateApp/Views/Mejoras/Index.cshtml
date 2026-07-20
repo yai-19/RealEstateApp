@@ -1,0 +1,48 @@
+@model List<RealEstateApp.Core.Application.ViewModels.Mejoras.MejoraViewModel>
+@{
+    ViewData["Title"] = "Mantenimiento de Mejoras";
+    ViewData["Crumb"] = "Administrador";
+}
+
+<div class="card panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
+        <h2 style="margin:0;">Listado de Mejoras</h2>
+        <a class="btn btn-primary" asp-action="Create">Crear nueva mejora</a>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="empty-state">
+            <div class="ic">🌟</div>
+            <h4>No hay mejoras</h4>
+            <p>No se han registrado mejoras (ej. Piscina, Jacuzzi) en el sistema.</p>
+        </div>
+    }
+    else
+    {
+        <table style="width: 100%; text-align: left; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 1px solid var(--border);">
+                    <th style="padding: 10px 0;">Nombre</th>
+                    <th style="padding: 10px 0; width: 100px;">Descripción</th>
+                    <th style="padding: 10px 0; text-align: center;">Propiedades</th>
+                    <th style="padding: 10px 0; text-align: right;">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr style="border-bottom: 1px solid #f0f0f0;">
+                        <td style="padding: 12px 0;"><strong>@item.Nombre</strong></td>
+                        <td style="padding: 12px 0; color: var(--text-dim);">@item.Descripcion</td>
+                        <td style="padding: 12px 0; text-align: center;">@(item.CantidadPropiedades)</td>
+                        <td style="padding: 12px 0; text-align: right; display:flex; gap:10px; justify-content:flex-end;">
+                            <a class="btn btn-secondary" asp-action="Edit" asp-route-id="@item.Id" style="font-size:12px; padding: 6px 12px;">Editar</a>
+                            <a class="btn" asp-action="Delete" asp-route-id="@item.Id" style="background:#fff1f0; color:#d9363e; border:1px solid #ffa39e; font-size:12px; padding: 6px 12px;">Eliminar</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

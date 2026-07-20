@@ -1,50 +1,113 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+@using Microsoft.AspNetCore.Identity
+@using RealEstateApp.Core.Application.Enums
+
+<!DOCTYPE html>
+<html lang="es">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - RealEstateApp</title>
-    <script type="importmap"></script>
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/RealEstateApp.styles.css" asp-append-version="true" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/wireframe.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">RealEstateApp</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                    </ul>
+<body data-theme="light">
+    <div class="shell">
+        <!-- ============ SIDEBAR ============ -->
+        <aside class="sidebar">
+            <div class="brand">
+                <svg class="brand-mark" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="19" fill="none" stroke="var(--border)" stroke-width="1" />
+                    <path d="M20 6 L34 18 V33 H6 V18 Z" fill="var(--wine)" />
+                    <rect x="16" y="22" width="8" height="11" fill="var(--gold)" />
+                    <rect x="9" y="18" width="5" height="5" fill="#fff" opacity=".85" />
+                    <rect x="26" y="18" width="5" height="5" fill="#fff" opacity=".85" />
+                </svg>
+                <div class="brand-name">RealEstateApp<span>Bienes Raíces</span></div>
+            </div>
+
+            <!-- PUBLICO -->
+            <div class="nav-group">
+                <div class="nav-title">Público</div>
+                <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index"><span class="dot"></span>Home</a>
+                <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Agent" ? "active" : "")" asp-controller="Agent" asp-action="Index"><span class="dot"></span>Agentes</a>
+                
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Account" && ViewContext.RouteData.Values["Action"]?.ToString() == "Register" ? "active" : "")" asp-controller="Account" asp-action="Register"><span class="dot"></span>Únete a la app</a>
+                    <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Account" && ViewContext.RouteData.Values["Action"]?.ToString() == "Login" ? "active" : "")" asp-controller="Account" asp-action="Login"><span class="dot"></span>Iniciar sesión</a>
+                }
+            </div>
+
+            @if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Cliente.ToString()))
+            {
+                <div class="nav-group">
+                    <div class="nav-title">Cliente</div>
+                    <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Client" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Client" asp-action="Index"><span class="dot"></span>Home del cliente</a>
+                    <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Client" && ViewContext.RouteData.Values["Action"]?.ToString() == "MyProperties" ? "active" : "")" asp-controller="Client" asp-action="MyProperties"><span class="dot"></span>Mis propiedades</a>
+                </div>
+            }
+
+            @if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Agente.ToString()))
+            {
+                <div class="nav-group">
+                    <div class="nav-title">Agente</div>
+                    <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "HomeAgente" ? "active" : "")" asp-controller="HomeAgente" asp-action="Index"><span class="dot"></span>Home del agente</a>
+                    <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Propiedad" ? "active" : "")" asp-controller="Propiedad" asp-action="Index"><span class="dot"></span>Mantenimiento propiedades</a>
+                    <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Agente" ? "active" : "")" asp-controller="Agente" asp-action="Index"><span class="dot"></span>Mi perfil</a>
+                </div>
+            }
+
+            @if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Administrador.ToString()))
+            {
+                <div class="nav-group">
+                    <div class="nav-title">Administrador</div>
+                    <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "HomeAdministrador" ? "active" : "")" asp-controller="HomeAdministrador" asp-action="Index"><span class="dot"></span>Home del administrador</a>
+                    <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Administrador" ? "active" : "")" asp-controller="Administrador" asp-action="Mantenimiento"><span class="dot"></span>Listado de agentes</a>
+                    <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Mejoras" ? "active" : "")" asp-controller="Mejoras" asp-action="Index"><span class="dot"></span>Catálogos</a>
+                </div>
+            }
+
+            @if (User.Identity?.IsAuthenticated == true && User.IsInRole(Roles.Desarrollador.ToString()))
+            {
+                <div class="nav-group">
+                    <div class="nav-title">Desarrollador</div>
+                    <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Desarrollador" ? "active" : "")" asp-controller="Desarrollador" asp-action="Mantenimiento"><span class="dot"></span>Mantenimiento</a>
+                </div>
+            }
+            
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="nav-group">
+                    <div class="nav-title">Cuenta</div>
+                    <a class="nav-item" asp-controller="Account" asp-action="Logout"><span class="dot"></span>Cerrar sesión</a>
+                </div>
+            }
+        </aside>
+
+        <!-- ============ MAIN ============ -->
+        <div class="main">
+            <div class="topbar">
+                <div class="topbar-left">
+                    <div class="crumb" id="crumb">@ViewData["Crumb"]</div>
+                    <h1 id="screen-title">@ViewData["Title"]</h1>
+                </div>
+                <div class="theme-toggle">
+                    <button id="btn-light" class="on">☀ Claro</button>
+                    <button id="btn-dark">☾ Oscuro</button>
                 </div>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
+            <div class="stage" id="stage">
+                @RenderBody()
+            </div>
+        </div>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - RealEstateApp - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-        </div>
-    </footer>
+    <script src="~/js/wireframe.js" asp-append-version="true"></script>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

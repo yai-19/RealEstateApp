@@ -1,0 +1,94 @@
+@model RealEstateApp.Core.Application.ViewModels.Propiedades.PropertyViewModel
+@{
+    ViewData["Title"] = "Detalle de propiedad";
+    ViewData["Crumb"] = "Público";
+}
+
+<div class="two-col">
+    <div>
+        <div class="gallery">
+            <div class="g-main">
+                <div class="g-thumb" style="background:var(--wine); background-image: url('@Model.ImagenPrincipal'); background-size: cover; background-position: center;">
+                    @if (string.IsNullOrEmpty(Model.ImagenPrincipal))
+                    {
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>
+                    }
+                </div>
+            </div>
+            <div class="g-side">
+                @if (Model.Imagenes != null && Model.Imagenes.Count > 1)
+                {
+                    @for (int i = 1; i < Math.Min(Model.Imagenes.Count, 3); i++)
+                    {
+                        <div class="g-thumb" style="background-image: url('@Model.Imagenes[i]'); background-size: cover; background-position: center;"></div>
+                    }
+                }
+                else
+                {
+                    <div class="g-thumb" style="background:var(--rust)">
+                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>
+                    </div>
+                    <div class="g-thumb" style="background:var(--gold)">
+                         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="card panel">
+            <div style="display:flex;justify-content:space-between;align-items:start;">
+                <div>
+                    <div class="prop-code">CÓD. @Model.Codigo · @Model.TipoVenta.ToUpper()</div>
+                    <h2 style="font-size:24px;margin:4px 0 8px;">@Model.TipoPropiedad</h2>
+                </div>
+                <div class="prop-price" style="font-size:22px;">RD$ @Model.Precio.ToString("N0")</div>
+            </div>
+            <div class="info-grid">
+                <div class="info-item"><div class="k">Tipo</div><div class="v">@Model.TipoPropiedad</div></div>
+                <div class="info-item"><div class="k">Tipo de venta</div><div class="v">@Model.TipoVenta</div></div>
+                <div class="info-item"><div class="k">Habitaciones</div><div class="v">@Model.Habitaciones</div></div>
+                <div class="info-item"><div class="k">Baños</div><div class="v">@Model.Banos</div></div>
+                <div class="info-item"><div class="k">Tamaño</div><div class="v">@Model.Tamano m²</div></div>
+                <div class="info-item"><div class="k">Estado</div><div class="v"><span class="badge available">@Model.Estado</span></div></div>
+            </div>
+            <div class="section-title" style="margin-top:14px">Descripción</div>
+            <p style="font-size:13.5px;color:var(--text-dim);line-height:1.6;">@(string.IsNullOrEmpty(Model.Descripcion) ? "Sin descripción disponible." : Model.Descripcion)</p>
+            <div class="section-title">Mejoras</div>
+            <div>
+                @if (Model.Mejoras != null && Model.Mejoras.Any())
+                {
+                    foreach (var mejora in Model.Mejoras)
+                    {
+                        <span class="chip">@mejora</span>
+                    }
+                }
+                else
+                {
+                    <span class="chip" style="opacity:0.5;">Sin mejoras registradas</span>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="card panel">
+        <div class="section-title">Agente responsable</div>
+        @{
+            var agente = ViewBag.Agente as RealEstateApp.Core.Application.ViewModels.Account.AgentViewModel;
+        }
+        @if (agente != null)
+        {
+            <div style="display:flex;gap:12px;align-items:center;margin-bottom:14px;">
+                <div class="avatar lg" style="background:var(--wine)">@(agente.Nombre[0].ToString() + agente.Apellido[0].ToString())</div>
+                <div>
+                    <div style="font-family:'Fraunces';font-weight:600;font-size:15.5px;">@agente.Nombre @agente.Apellido</div>
+                    <div style="font-size:12px;color:var(--text-dim);">@agente.Correo</div>
+                </div>
+            </div>
+            <div class="info-item" style="margin-bottom:10px;"><div class="k">Teléfono</div><div class="v">@(agente.Telefono ?? "No disponible")</div></div>
+            <div class="info-item" style="margin-bottom:16px;"><div class="k">Correo</div><div class="v">@agente.Correo</div></div>
+        }
+        else
+        {
+            <p style="color:var(--text-dim);">Información del agente no disponible.</p>
+        }
+        <div class="alert alert-info" style="margin-bottom:0;">Inicia sesión como cliente para chatear con el agente y enviar ofertas por esta propiedad.</div>
+    </div>
+</div>

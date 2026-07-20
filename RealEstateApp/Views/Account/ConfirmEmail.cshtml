@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Confirmar correo";
+    ViewData["Crumb"] = "Cuenta";
+}
+
+<div class="card panel" style="max-width: 500px; margin: 40px auto; text-align: center;">
+    @if (ViewBag.Message != null)
+    {
+        <div class="ic" style="font-size:40px; margin-bottom:15px;">✉️</div>
+        <h2 style="margin-top:0;">Confirmación de correo</h2>
+        <p style="color:var(--text-dim); margin-bottom: 20px;">@ViewBag.Message</p>
+        <a class="btn btn-primary" asp-controller="Account" asp-action="Login">Ir al Login</a>
+    }
+    else
+    {
+        <div class="ic" style="color: #d9363e; font-size:40px; margin-bottom:15px;">⚠️</div>
+        <h2 style="margin-top:0;">Error</h2>
+        <p style="color:var(--text-dim);">No se pudo procesar la confirmación del correo.</p>
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+    }
+</div>

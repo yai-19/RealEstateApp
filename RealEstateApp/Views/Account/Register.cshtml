@@ -1,0 +1,114 @@
+@model RealEstateApp.Core.Application.ViewModels.Account.RegisterViewModel
+@using RealEstateApp.Core.Application.Enums
+
+@{
+    ViewData["Title"] = "Únete a la app";
+    ViewData["Crumb"] = "Público";
+}
+
+<div class="two-col">
+    <div class="card panel">
+        <div class="switch-tabs">
+            <button type="button" class="on" id="btn-cliente" onclick="setRole(@((int)Roles.Cliente))">Soy cliente</button>
+            <button type="button" id="btn-agente" onclick="setRole(@((int)Roles.Agente))">Soy agente</button>
+        </div>
+        
+        <form asp-action="Register" method="post" enctype="multipart/form-data">
+            <input type="hidden" asp-for="TipoUsuario" id="TipoUsuario" value="@((int)Roles.Cliente)" />
+
+            @if (Model != null && Model.TieneError)
+            {
+                <div class="alert alert-danger">
+                    @Model.Error
+                </div>
+            }
+
+            <div class="field-row">
+                <div class="field">
+                    <label asp-for="Nombre">Nombre <span class="req">*</span></label>
+                    <input asp-for="Nombre" placeholder="Ej. Alia" />
+                    <span asp-validation-for="Nombre" class="req"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Apellido">Apellido <span class="req">*</span></label>
+                    <input asp-for="Apellido" placeholder="Ej. Ramírez" />
+                    <span asp-validation-for="Apellido" class="req"></span>
+                </div>
+            </div>
+            
+            <div class="field-row">
+                <div class="field">
+                    <label asp-for="Telefono">Teléfono <span class="req">*</span></label>
+                    <input asp-for="Telefono" placeholder="809-000-0000" />
+                    <span asp-validation-for="Telefono" class="req"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="NombreUsuario">Nombre de usuario <span class="req">*</span></label>
+                    <input asp-for="NombreUsuario" placeholder="alia.ramirez" />
+                    <span asp-validation-for="NombreUsuario" class="req"></span>
+                </div>
+            </div>
+            
+            <div class="field">
+                <label asp-for="Correo">Correo electrónico <span class="req">*</span></label>
+                <input asp-for="Correo" placeholder="correo@ejemplo.com" />
+                <span asp-validation-for="Correo" class="req"></span>
+            </div>
+            
+            <div class="field-row">
+                <div class="field">
+                    <label asp-for="Clave">Contraseña <span class="req">*</span></label>
+                    <input asp-for="Clave" placeholder="••••••••" />
+                    <span asp-validation-for="Clave" class="req"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="ConfirmarClave">Confirmar contraseña <span class="req">*</span></label>
+                    <input asp-for="ConfirmarClave" placeholder="••••••••" />
+                    <span asp-validation-for="ConfirmarClave" class="req"></span>
+                </div>
+            </div>
+            
+            <div class="field">
+                <label asp-for="FotoFile">Foto de usuario <span class="req">*</span></label>
+                <div class="file-drop" style="position:relative; overflow:hidden;">
+                    <input asp-for="FotoFile" type="file" accept=".jpg,.jpeg,.png" style="position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer;" />
+                    <span>Arrastra una imagen (.jpg, .jpeg, .png) o haz clic para seleccionar</span>
+                </div>
+                <span asp-validation-for="FotoFile" class="req"></span>
+            </div>
+            
+            <div style="display:flex;gap:10px;margin-top:6px;">
+                <a class="btn btn-ghost" asp-controller="Home" asp-action="Index">Volver al inicio</a>
+                <button type="submit" class="btn btn-primary">Registrarse</button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="card panel">
+        <div class="section-title">Qué pasa después de registrarte</div>
+        <div class="alert alert-info">👤 <strong>Clientes:</strong> la cuenta se crea Inactiva y recibirás un correo con el enlace de activación.</div>
+        <div class="alert alert-success">🧑‍💼 <strong>Agentes:</strong> la cuenta se crea Inactiva y un administrador debe activarla manualmente antes de poder iniciar sesión.</div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function setRole(roleId) {
+            document.getElementById('TipoUsuario').value = roleId;
+            if (roleId === @((int)Roles.Cliente)) {
+                document.getElementById('btn-cliente').classList.add('on');
+                document.getElementById('btn-agente').classList.remove('on');
+            } else {
+                document.getElementById('btn-agente').classList.add('on');
+                document.getElementById('btn-cliente').classList.remove('on');
+            }
+        }
+
+        // Initialize role if returning from a validation error
+        window.onload = function() {
+            var roleId = document.getElementById('TipoUsuario').value;
+            setRole(parseInt(roleId));
+        };
+    </script>
+}

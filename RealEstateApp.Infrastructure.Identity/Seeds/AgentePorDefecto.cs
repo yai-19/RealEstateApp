@@ -6,9 +6,9 @@ namespace RealEstateApp.Infrastructure.Identity.Seeds
 {
     public static class AgentePorDefecto
     {
-        public static async Task SeedAsync(UserManager<UsuarioAplicacion> userManager, RoleManager<IdentityRole> roleManager)
+        public static async Task SeedAsync(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager)
         {
-            UsuarioAplicacion defaultUser = new()
+            AppUser defaultUser = new()
             {
                 UserName = "agenteuser",
                 Email = "agente@realestateapp.com",
@@ -16,7 +16,7 @@ namespace RealEstateApp.Infrastructure.Identity.Seeds
                 Apellido = "Usuario",
                 EmailConfirmed = true,
                 PhoneNumberConfirmed = true,
-                EsActivo = true
+                EstaActivo = true
             };
 
             if (userManager.Users.All(u => u.Id != defaultUser.Id))

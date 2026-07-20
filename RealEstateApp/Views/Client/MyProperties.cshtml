@@ -1,0 +1,59 @@
+@model List<RealEstateApp.Core.Application.ViewModels.Propiedades.PropertyViewModel>
+@{
+    ViewData["Title"] = "Mis propiedades";
+    ViewData["Crumb"] = "Cliente";
+}
+
+<div class="alert alert-info">⭐ Estas son las propiedades que has marcado como favoritas. Solo se muestran las que aún están Disponibles.</div>
+
+<div class="section-title">Propiedades guardadas (@Model.Count)</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div class="ic">⭐</div>
+        <h4>No tienes propiedades guardadas</h4>
+        <p>Explora el catálogo y marca las que te gusten.</p>
+        <a class="btn btn-primary mt-3" asp-action="Index">Ver catálogo</a>
+    </div>
+}
+else
+{
+    <div class="prop-grid">
+        @foreach (var p in Model)
+        {
+            <div class="card prop-card">
+                <div class="prop-thumb" style="background:var(--wine); background-image: url('@p.ImagenPrincipal'); background-size: cover; background-position: center; position:relative;">
+                    @if (string.IsNullOrEmpty(p.ImagenPrincipal))
+                    {
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>
+                    }
+                    <span class="prop-ribbon">@p.TipoPropiedad</span>
+                    
+                    <form method="post" asp-action="ToggleFavorite" style="position:absolute; top:8px; right:8px;">
+                        <input type="hidden" name="propertyId" value="@p.Id" />
+                        <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                        <button type="submit" class="btn-fav active">❤️</button>
+                    </form>
+                </div>
+                <div class="prop-body">
+                    <div class="prop-code">COD. @p.Codigo · @p.TipoVenta</div>
+                    <div class="prop-title">@p.TipoPropiedad</div>
+                    <div class="prop-meta">
+                        @if (p.Habitaciones > 0)
+                        {
+                            <span>🛏 @p.Habitaciones hab.</span>
+                        }
+                        @if (p.Banos > 0)
+                        {
+                            <span>🛁 @p.Banos baños</span>
+                        }
+                        <span>▢ @p.Tamano m²</span>
+                    </div>
+                    <div class="prop-price" style="margin-bottom:10px;">RD$ @p.Precio.ToString("N0")@(p.TipoVenta == "Alquiler" ? "/mes" : "")</div>
+                    <a class="btn btn-primary" asp-action="PropertyDetails" asp-route-id="@p.Id" style="width:100%; text-align:center;">Más detalles</a>
+                </div>
+            </div>
+        }
+    </div>
+}

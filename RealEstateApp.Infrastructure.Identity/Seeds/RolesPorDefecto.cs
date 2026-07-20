@@ -6,7 +6,7 @@ namespace RealEstateApp.Infrastructure.Identity.Seeds
 {
     public static class RolesPorDefecto
     {
-        public static async Task SeedAsync(UserManager<UsuarioAplicacion> userManager, RoleManager<IdentityRole> roleManager)
+        public static async Task SeedAsync(UserManager<AppUser> userManager, RoleManager<IdentityRole> roleManager)
         {
             await roleManager.CreateAsync(new IdentityRole(Roles.Administrador.ToString()));
             await roleManager.CreateAsync(new IdentityRole(Roles.Agente.ToString()));

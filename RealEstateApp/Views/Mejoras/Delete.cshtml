@@ -1,0 +1,17 @@
+@model RealEstateApp.Core.Application.ViewModels.Mejoras.SaveMejoraViewModel
+@{
+    ViewData["Title"] = "Eliminar Mejora";
+    ViewData["Crumb"] = "Catálogos > Mejoras";
+}
+
+<div class="card panel" style="max-width: 500px; margin: 0 auto; text-align: center;">
+    <div class="ic" style="color: #d9363e; font-size:40px; margin-bottom:15px;">⚠️</div>
+    <h2 style="margin-top:0;">¿Eliminar "@Model.Nombre"?</h2>
+    <p style="color:var(--text-dim); margin-bottom: 25px;">Esta acción es irreversible y eliminará la mejora de forma permanente.</p>
+
+    <form method="post" asp-action="Delete" style="display:flex; gap:10px; justify-content:center;">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn" style="background:#d9363e; color:#fff; border:none;">Sí, eliminar</button>
+        <a class="btn btn-secondary" asp-action="Index">Cancelar</a>
+    </form>
+</div>

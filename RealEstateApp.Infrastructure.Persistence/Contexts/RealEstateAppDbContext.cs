@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using RealEstateApp.Core.Domain.Entities;
 
 
@@ -26,6 +26,21 @@ namespace RealEstateApp.Infrastructure.Persistence.Contexts
 
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(RealEstateAppDbContext).Assembly);
 
+            // PropiedadMejora — clave compuesta y cascade delete
+            modelBuilder.Entity<PropiedadMejora>()
+                .HasKey(pm => new { pm.PropiedadId, pm.MejoraId });
+
+            modelBuilder.Entity<PropiedadMejora>()
+                .HasOne(pm => pm.Mejora)
+                .WithMany(m => m.PropiedadMejoras)
+                .HasForeignKey(pm => pm.MejoraId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<PropiedadMejora>()
+                .HasOne(pm => pm.Propiedad)
+                .WithMany(p => p.PropiedadMejoras)
+                .HasForeignKey(pm => pm.PropiedadId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

@@ -10,13 +10,15 @@ namespace RealEstateApp.Infrastructure.Identity.Service
 {
     public class ServicioCuentas : IServicioCuentas
     {
-        private readonly UserManager<UsuarioAplicacion> _userManager;
-        private readonly SignInManager<UsuarioAplicacion> _signInManager;
+        private readonly UserManager<AppUser> _userManager;
+        private readonly SignInManager<AppUser> _signInManager;
+        private readonly IEmailService _emailService;
 
-        public ServicioCuentas(UserManager<UsuarioAplicacion> userManager, SignInManager<UsuarioAplicacion> signInManager)
+        public ServicioCuentas(UserManager<AppUser> userManager, SignInManager<AppUser> signInManager, IEmailService emailService)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _emailService = emailService;
         }
 
         public async Task<AutenticacionResponse> AutenticarAsync(AutenticacionRequest request)
@@ -39,7 +41,7 @@ namespace RealEstateApp.Infrastructure.Identity.Service
                 response.Error = $"Credenciales inválidas para {request.Correo}";
                 return response;
             }
-            if (!user.EsActivo)
+            if (!user.EstaActivo)
             {
                 response.TieneError = true;
                 response.Error = $"La cuenta se encuentra inactiva. Comuníquese con un administrador.";
@@ -83,29 +85,35 @@ namespace RealEstateApp.Infrastructure.Identity.Service
                 return response;
             }
 
-            var user = new UsuarioAplicacion
+            var user = new AppUser
             {
                 Email = request.Correo,
                 Nombre = request.Nombre,
                 Apellido = request.Apellido,
                 UserName = request.NombreUsuario,
                 PhoneNumber = request.Telefono,
-                FotoPerfil = request.FotoUrl,
-                EsActivo = false // Por defecto inactivo según requerimientos
+                ImagenPerfil = request.FotoUrl,
+                EstaActivo = false
             };
 
             var result = await _userManager.CreateAsync(user, request.Clave);
             if (result.Succeeded)
             {
-                // Asignar rol según el tipo solicitado
+
                 var role = request.TipoUsuario == (int)Roles.Agente ? Roles.Agente.ToString() : Roles.Cliente.ToString();
                 await _userManager.AddToRoleAsync(user, role);
 
                 if (role == Roles.Cliente.ToString())
                 {
-                    // Generar token de activación
+
                     var verificationUri = await SendVerificationEmailUri(user, origin);
-                    // TODO: llamar a IEmailService para enviar verificationUri
+                    
+                    await _emailService.SendAsync(new RealEstateApp.Core.Application.Dtos.Email.EmailRequest
+                    {
+                        To = user.Email,
+                        Subject = "Active su cuenta de RealEstateApp",
+                        Body = $"Hola {user.Nombre},<br/><br/>Su cuenta ha sido creada. Para activarla y poder iniciar sesión, haga clic en el siguiente enlace:<br/><a href=\"{verificationUri}\">Activar Cuenta</a>"
+                    });
                 }
             }
             else
@@ -130,7 +138,7 @@ namespace RealEstateApp.Infrastructure.Identity.Service
             var result = await _userManager.ConfirmEmailAsync(user, token);
             if (result.Succeeded)
             {
-                user.EsActivo = true; // Activar el usuario cuando confirma el email
+                user.EstaActivo = true;
                 await _userManager.UpdateAsync(user);
                 return $"Cuenta confirmada para {user.Email}. Ya puede iniciar sesión.";
             }
@@ -140,7 +148,7 @@ namespace RealEstateApp.Infrastructure.Identity.Service
             }
         }
 
-        private async Task<string> SendVerificationEmailUri(UsuarioAplicacion user, string origin)
+        private async Task<string> SendVerificationEmailUri(AppUser user, string origin)
         {
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));

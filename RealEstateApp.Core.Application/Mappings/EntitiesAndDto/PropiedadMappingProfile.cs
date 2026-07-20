@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using RealEstateApp.Core.Application.Dtos.Propiedad;
 using RealEstateApp.Core.Domain.Entities;
 
@@ -21,9 +21,6 @@ namespace RealEstateApp.Core.Application.Mappings.EntitiesAndDto
                 .ReverseMap();
 
             CreateMap<ImagenPropiedad, RespuestaImagenPropiedadDto>()
-                .ReverseMap();
-
-            CreateMap<Mejora, RespuestaMejoraDto>()
                 .ReverseMap();
         }
     }
