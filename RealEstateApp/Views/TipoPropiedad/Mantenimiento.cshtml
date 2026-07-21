@@ -1,0 +1,75 @@
+@model List<RealEstateApp.Core.Application.ViewModels.MantenimientoTipoPropiedadVm>
+@{
+    ViewData["Title"] = "Tipos de propiedades";
+    ViewData["Crumb"] = "Administrador";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="switch-tabs">
+    <a class="on" asp-controller="TipoPropiedad" asp-action="Mantenimiento">Tipos de propiedades</a>
+    <a asp-controller="TipoVenta" asp-action="Mantenimiento">Tipos de ventas</a>
+    <a asp-controller="Mejoras" asp-action="Index">Mejoras</a>
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="3" style="text-align:center; color:var(--text-dim);">No hay tipos de propiedad registrados.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var t in Model)
+                    {
+                        <tr>
+                            <td style="font-weight:700">@t.Nombre</td>
+                            <td style="color:var(--text-dim)">@t.Descripcion</td>
+                            <td class="row-actions">
+                                <a class="btn btn-ghost btn-sm" asp-action="Editar" asp-route-id="@t.Id">Editar</a>
+                                <form asp-action="Eliminar" method="post" style="display:inline;" onsubmit="return confirm('¿Estás seguro de eliminar este tipo de propiedad?');">
+                                    <input type="hidden" name="id" value="@t.Id" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card panel">
+        <div class="section-title">Nuevo tipo de propiedad</div>
+        <form asp-action="Crear" method="post">
+            <div class="field">
+                <label for="Nombre">Nombre <span class="req">*</span></label>
+                <input type="text" id="Nombre" name="Nombre" placeholder="Ej. Penthouse" required />
+            </div>
+            <div class="field">
+                <label for="Descripcion">Descripción <span class="req">*</span></label>
+                <textarea id="Descripcion" name="Descripcion" rows="3" placeholder="Descripción breve..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Crear tipo de propiedad</button>
+            <div class="field-hint" style="margin-top:10px;">El nombre debe ser único.</div>
+        </form>
+    </div>
+</div>

@@ -31,6 +31,8 @@ public class PropiedadController : Controller
         _tipoVentaService = tipoVentaService;
     }
 
+    public IActionResult Index() => RedirectToAction(nameof(Mantenimiento));
+
     public async Task<IActionResult> Mantenimiento()
     {
         var agenteId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -80,27 +82,40 @@ public class PropiedadController : Controller
         var result = await _propiedadService.CrearAsync(dto);
         if (!result.Exito)
         {
+            ViewBag.TiposPropiedad = await _tipoPropiedadService.ObtenerTodosAsync<RespuestaTipoPropiedadDto>();
+            ViewBag.TiposVenta = await _tipoVentaService.ObtenerTodosAsync<RespuestaTipoVentaDto>();
             ModelState.AddModelError("", result.Mensaje);
             return View(model);
         }
 
-        if (model.ImagenesFiles != null && model.ImagenesFiles.Count > 0)
+        if (result.Id.HasValue)
         {
-            var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "propiedades", codigo);
-            if (!Directory.Exists(uploadPath)) Directory.CreateDirectory(uploadPath);
-
-            int contador = 1;
-            foreach (var archivo in model.ImagenesFiles.Take(4))
+            if (model.MejorasIds != null && model.MejorasIds.Count > 0)
             {
-                var extension = Path.GetExtension(archivo.FileName);
-                var fileName = $"img_{contador}{extension}";
-                var filePath = Path.Combine(uploadPath, fileName);
+                await _propiedadService.AgregarMejorasAsync(result.Id.Value, model.MejorasIds);
+            }
 
-                using (var stream = new FileStream(filePath, FileMode.Create))
+            if (model.ImagenesFiles != null && model.ImagenesFiles.Count > 0)
+            {
+                var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "propiedades", codigo);
+                if (!Directory.Exists(uploadPath)) Directory.CreateDirectory(uploadPath);
+
+                var imgUrls = new List<string>();
+                int contador = 1;
+                foreach (var archivo in model.ImagenesFiles.Take(4))
                 {
-                    await archivo.CopyToAsync(stream);
+                    var extension = Path.GetExtension(archivo.FileName);
+                    var fileName = $"img_{contador}{extension}";
+                    var filePath = Path.Combine(uploadPath, fileName);
+
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await archivo.CopyToAsync(stream);
+                    }
+                    imgUrls.Add($"/uploads/propiedades/{codigo}/{fileName}");
+                    contador++;
                 }
-                contador++;
+                await _propiedadService.AgregarImagenesAsync(result.Id.Value, imgUrls);
             }
         }
 

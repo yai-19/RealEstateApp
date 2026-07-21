@@ -30,9 +30,11 @@ public class MantenimientoPropiedadVm
     public int CantidadBanos { get; set; }
 
     [Required(ErrorMessage = "Debe seleccionar un tipo de propiedad.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un tipo de propiedad válido.")]
     public int TipoPropiedadId { get; set; }
 
     [Required(ErrorMessage = "Debe seleccionar un tipo de venta.")]
+    [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar un tipo de venta válido.")]
     public int TipoVentaId { get; set; }
 
     public string? AgenteId { get; set; }

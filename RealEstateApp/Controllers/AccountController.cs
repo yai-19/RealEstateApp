@@ -183,14 +183,14 @@ namespace RealEstateApp.Controllers
         {
             if (userRoles == null)
             {
-                if (User.IsInRole(Roles.Administrador.ToString())) return RedirectToAction("Index", "HomeAdministrador");
-                if (User.IsInRole(Roles.Agente.ToString())) return RedirectToAction("Index", "HomeAgente");
+                if (User.IsInRole(Roles.Administrador.ToString())) return RedirectToAction("Index", "Administrador");
+                if (User.IsInRole(Roles.Agente.ToString())) return RedirectToAction("Index", "Agente");
                 if (User.IsInRole(Roles.Cliente.ToString())) return RedirectToAction("Index", "Client"); 
             }
             else
             {
-                if (userRoles.Contains(Roles.Administrador.ToString())) return RedirectToAction("Index", "HomeAdministrador");
-                if (userRoles.Contains(Roles.Agente.ToString())) return RedirectToAction("Index", "HomeAgente");
+                if (userRoles.Contains(Roles.Administrador.ToString())) return RedirectToAction("Index", "Administrador");
+                if (userRoles.Contains(Roles.Agente.ToString())) return RedirectToAction("Index", "Agente");
                 if (userRoles.Contains(Roles.Cliente.ToString())) return RedirectToAction("Index", "Client");
             }
 

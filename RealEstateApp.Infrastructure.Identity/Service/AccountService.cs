@@ -106,6 +106,8 @@ public class AccountService : IAccountService
             Apellido = u.Apellido,
             Correo = u.Email ?? "",
             NombreUsuario = u.UserName ?? "",
+            Telefono = u.PhoneNumber ?? "",
+            FotoUrl = u.ImagenPerfil ?? "",
             EstaActivo = u.EstaActivo
         };
     }

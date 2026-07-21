@@ -1,0 +1,63 @@
+@model List<RealEstateApp.Core.Application.Dtos.Cuenta.RespuestaUsuarioDto>
+@{
+    ViewData["Title"] = "Administradores";
+    ViewData["Crumb"] = "Administrador";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <div class="section-title" style="margin:0;">Listado de Administradores (@Model.Count)</div>
+    <a class="btn btn-primary" asp-action="CrearAdministrador">+ Nuevo Administrador</a>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5" style="text-align:center; color:var(--text-dim);">No hay administradores registrados.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var admin in Model)
+                {
+                    <tr>
+                        <td style="font-weight:700">@admin.NombreUsuario</td>
+                        <td>@admin.Nombre @admin.Apellido</td>
+                        <td style="color:var(--text-dim)">@admin.Correo</td>
+                        <td>
+                            <span class="badge @(admin.EstaActivo ? "available" : "sold")">
+                                @(admin.EstaActivo ? "Activo" : "Inactivo")
+                            </span>
+                        </td>
+                        <td class="row-actions">
+                            <a class="btn btn-ghost btn-sm" asp-action="EditarAdministrador" asp-route-id="@admin.Id">Editar</a>
+                            <a class="btn btn-ghost btn-sm" asp-action="CambiarEstadoAdministrador" asp-route-id="@admin.Id" asp-route-estado="@(!admin.EstaActivo)">
+                                @(admin.EstaActivo ? "Inactivar" : "Activar")
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

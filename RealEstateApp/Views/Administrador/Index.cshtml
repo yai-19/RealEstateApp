@@ -1,6 +1,49 @@
+@model RealEstateApp.Core.Application.ViewModels.IndicadoresAdminVm
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Home del administrador";
+    ViewData["Crumb"] = "Administrador";
 }
 
-<h1>Home - Administrador</h1>
-<p>Vista principal para el Administrador.</p>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="stat-grid">
+    <div class="card stat"><div class="num" style="color:var(--gold)">@Model.PropiedadesDisponibles</div><div class="lbl">Propiedades disponibles</div></div>
+    <div class="card stat"><div class="num" style="color:var(--rust)">@Model.PropiedadesVendidas</div><div class="lbl">Propiedades vendidas</div></div>
+    <div class="card stat"><div class="num">@Model.AgentesActivos</div><div class="lbl">Agentes activos</div></div>
+    <div class="card stat"><div class="num">@Model.AgentesInactivos</div><div class="lbl">Agentes inactivos</div></div>
+    <div class="card stat"><div class="num">@Model.ClientesActivos</div><div class="lbl">Clientes activos</div></div>
+    <div class="card stat"><div class="num">@Model.ClientesInactivos</div><div class="lbl">Clientes inactivos</div></div>
+    <div class="card stat"><div class="num">@Model.DesarrolladoresActivos</div><div class="lbl">Desarrolladores activos</div></div>
+    <div class="card stat"><div class="num">@Model.DesarrolladoresInactivos</div><div class="lbl">Desarrolladores inactivos</div></div>
+</div>
+
+<div class="section-title">Mantenimientos</div>
+<div class="menu-tiles">
+    <a class="card menu-tile" asp-controller="Administrador" asp-action="Agentes" style="text-decoration:none; color:inherit;">
+        <div class="ic" style="background:var(--wine)">👤</div>
+        <h4>Listado de agentes</h4>
+        <p>Consulta, activa, inactiva o elimina agentes inmobiliarios.</p>
+    </a>
+    <a class="card menu-tile" asp-controller="Administrador" asp-action="ListarAdministradores" style="text-decoration:none; color:inherit;">
+        <div class="ic" style="background:var(--rust)">🛡</div>
+        <h4>Administradores</h4>
+        <p>Gestiona los usuarios con acceso administrativo.</p>
+    </a>
+    <a class="card menu-tile" asp-controller="Desarrollador" asp-action="Index" style="text-decoration:none; color:inherit;">
+        <div class="ic" style="background:var(--gold)">⚙</div>
+        <h4>Desarrolladores</h4>
+        <p>Usuarios con acceso autorizado a la API.</p>
+    </a>
+    <a class="card menu-tile" asp-controller="TipoPropiedad" asp-action="Index" style="text-decoration:none; color:inherit;">
+        <div class="ic" style="background:var(--wine)">🏷</div>
+        <h4>Tipos, ventas y mejoras</h4>
+        <p>Catálogos utilizados en los formularios de propiedades.</p>
+    </a>
+</div>

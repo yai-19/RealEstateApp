@@ -16,10 +16,12 @@ public class TipoVentaController : Controller
         _tipoVentaService = tipoVentaService;
     }
 
+    public async Task<IActionResult> Index() => await Mantenimiento();
+
     public async Task<IActionResult> Mantenimiento()
     {
         var tipos = await _tipoVentaService.ObtenerTodosAsync<MantenimientoTipoVentaVm>();
-        return View(tipos);
+        return View("Mantenimiento", tipos);
     }
 
     public IActionResult Crear() => View(new MantenimientoTipoVentaVm());

@@ -119,7 +119,7 @@ namespace RealEstateApp.Infrastructure.Identity.Service
             else
             {
                 response.TieneError = true;
-                response.Error = $"Ocurrió un error al intentar registrar el usuario.";
+                response.Error = string.Join(" ", result.Errors.Select(e => e.Description));
                 return response;
             }
 

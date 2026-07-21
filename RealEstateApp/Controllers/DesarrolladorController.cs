@@ -16,6 +16,8 @@ public class DesarrolladorController : Controller
         _accountService = accountService;
     }
 
+    public async Task<IActionResult> Index() => await Mantenimiento();
+
     public async Task<IActionResult> Mantenimiento()
     {
         var devs = await _accountService.GetUsersByRoleAsync("Desarrollador");
