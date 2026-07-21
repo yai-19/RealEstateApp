@@ -20,6 +20,7 @@ using (var scope = app.Services.CreateScope())
     try
     {
         await services.RunIdentitySeedAsync();
+        await services.RunCatalogSeedAsync();
     }
     catch (Exception)
     {

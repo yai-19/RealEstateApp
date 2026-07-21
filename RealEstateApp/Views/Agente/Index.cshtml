@@ -1,6 +1,64 @@
+@model List<RealEstateApp.Core.Application.Dtos.Propiedad.RespuestaPropiedadDto>
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Home del agente";
+    ViewData["Crumb"] = "Agente";
 }
 
-<h1>Home - Agente</h1>
-<p>Vista principal para el Agente.</p>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<div class="alert alert-success">Sesión iniciada como <strong>@User.Identity?.Name (Agente)</strong>. Este panel muestra únicamente tus propiedades, disponibles y vendidas.</div>
+
+<div class="section-title">Mis propiedades (@Model.Count)</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div class="ic">🏠</div>
+        <h4>No tienes propiedades registradas</h4>
+        <p>Puedes agregar una nueva propiedad desde el menú de mantenimiento.</p>
+        <a class="btn btn-primary" asp-controller="Propiedad" asp-action="Crear" style="margin-top:12px;">+ Crear propiedad</a>
+    </div>
+}
+else
+{
+    <div class="prop-grid">
+        @foreach (var p in Model)
+        {
+            var sold = p.Estado == "Vendida";
+            var img = p.Imagenes?.FirstOrDefault()?.Url;
+            var styleAttr = !string.IsNullOrEmpty(img) ? $"background:var(--wine); background-image: url('{img}'); background-size: cover; background-position: center;" : "background:var(--wine);";
+            <a class="card prop-card" asp-controller="Propiedad" asp-action="Ofertas" asp-route-propiedadId="@p.Id" style="display:block; text-decoration:none; color:inherit;">
+                <div class="prop-thumb" style="@styleAttr">
+                    @if (string.IsNullOrEmpty(img))
+                    {
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3z"/></svg>
+                    }
+                    <span class="prop-ribbon">@p.NombreTipoPropiedad</span>
+                    @if (sold)
+                    {
+                        <span class="prop-ribbon" style="left:auto;right:10px;background:var(--rust)">VENDIDA</span>
+                    }
+                </div>
+                <div class="prop-body">
+                    <div class="prop-code">COD. @p.Codigo · @p.NombreTipoVenta</div>
+                    <div class="prop-title">@p.NombreTipoPropiedad</div>
+                    <div class="prop-meta">
+                        @if (p.CantidadHabitaciones > 0)
+                        {
+                            <span>🛏 @p.CantidadHabitaciones hab.</span>
+                        }
+                        @if (p.CantidadBanos > 0)
+                        {
+                            <span>🛁 @p.CantidadBanos baños</span>
+                        }
+                        <span>▢ @p.Tamano m²</span>
+                    </div>
+                    <div class="prop-price">RD$ @p.Precio.ToString("N0")@(p.NombreTipoVenta == "Alquiler" ? "/mes" : "")</div>
+                </div>
+            </a>
+        }
+    </div>
+}

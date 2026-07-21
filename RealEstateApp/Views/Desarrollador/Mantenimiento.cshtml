@@ -1,6 +1,63 @@
+@model List<RealEstateApp.Core.Application.Dtos.Cuenta.RespuestaUsuarioDto>
 @{
-    ViewData["Title"] = "Mantenimiento";
+    ViewData["Title"] = "Desarrolladores";
+    ViewData["Crumb"] = "Administrador";
 }
 
-<h1>Mantenimiento - Desarrollador</h1>
-<p>Mantenimiento general del sistema para el Desarrollador.</p>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <div class="section-title" style="margin:0;">Listado de Desarrolladores (@Model.Count)</div>
+    <a class="btn btn-primary" asp-action="Crear">+ Nuevo Desarrollador</a>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="5" style="text-align:center; color:var(--text-dim);">No hay desarrolladores registrados.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var dev in Model)
+                {
+                    <tr>
+                        <td style="font-weight:700">@dev.NombreUsuario</td>
+                        <td>@dev.Nombre @dev.Apellido</td>
+                        <td style="color:var(--text-dim)">@dev.Correo</td>
+                        <td>
+                            <span class="badge @(dev.EstaActivo ? "available" : "sold")">
+                                @(dev.EstaActivo ? "Activo" : "Inactivo")
+                            </span>
+                        </td>
+                        <td class="row-actions">
+                            <a class="btn btn-ghost btn-sm" asp-action="Editar" asp-route-id="@dev.Id">Editar</a>
+                            <a class="btn btn-ghost btn-sm" asp-action="CambiarEstado" asp-route-id="@dev.Id" asp-route-estado="@(!dev.EstaActivo)">
+                                @(dev.EstaActivo ? "Inactivar" : "Activar")
+                            </a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

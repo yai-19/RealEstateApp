@@ -1,48 +1,72 @@
 @model List<RealEstateApp.Core.Application.ViewModels.Mejoras.MejoraViewModel>
 @{
-    ViewData["Title"] = "Mantenimiento de Mejoras";
+    ViewData["Title"] = "Mejoras";
     ViewData["Crumb"] = "Administrador";
 }
 
-<div class="card panel">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
-        <h2 style="margin:0;">Listado de Mejoras</h2>
-        <a class="btn btn-primary" asp-action="Create">Crear nueva mejora</a>
-    </div>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
 
-    @if (Model == null || !Model.Any())
-    {
-        <div class="empty-state">
-            <div class="ic">🌟</div>
-            <h4>No hay mejoras</h4>
-            <p>No se han registrado mejoras (ej. Piscina, Jacuzzi) en el sistema.</p>
-        </div>
-    }
-    else
-    {
-        <table style="width: 100%; text-align: left; border-collapse: collapse;">
+<div class="switch-tabs">
+    <a asp-controller="TipoPropiedad" asp-action="Mantenimiento">Tipos de propiedades</a>
+    <a asp-controller="TipoVenta" asp-action="Mantenimiento">Tipos de ventas</a>
+    <a class="on" asp-controller="Mejoras" asp-action="Index">Mejoras</a>
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <table>
             <thead>
-                <tr style="border-bottom: 1px solid var(--border);">
-                    <th style="padding: 10px 0;">Nombre</th>
-                    <th style="padding: 10px 0; width: 100px;">Descripción</th>
-                    <th style="padding: 10px 0; text-align: center;">Propiedades</th>
-                    <th style="padding: 10px 0; text-align: right;">Acciones</th>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var item in Model)
+                @if (!Model.Any())
                 {
-                    <tr style="border-bottom: 1px solid #f0f0f0;">
-                        <td style="padding: 12px 0;"><strong>@item.Nombre</strong></td>
-                        <td style="padding: 12px 0; color: var(--text-dim);">@item.Descripcion</td>
-                        <td style="padding: 12px 0; text-align: center;">@(item.CantidadPropiedades)</td>
-                        <td style="padding: 12px 0; text-align: right; display:flex; gap:10px; justify-content:flex-end;">
-                            <a class="btn btn-secondary" asp-action="Edit" asp-route-id="@item.Id" style="font-size:12px; padding: 6px 12px;">Editar</a>
-                            <a class="btn" asp-action="Delete" asp-route-id="@item.Id" style="background:#fff1f0; color:#d9363e; border:1px solid #ffa39e; font-size:12px; padding: 6px 12px;">Eliminar</a>
-                        </td>
+                    <tr>
+                        <td colspan="3" style="text-align:center; color:var(--text-dim);">No hay mejoras registradas.</td>
                     </tr>
+                }
+                else
+                {
+                    @foreach (var m in Model)
+                    {
+                        <tr>
+                            <td style="font-weight:700">@m.Nombre</td>
+                            <td style="color:var(--text-dim)">@m.Descripcion</td>
+                            <td class="row-actions">
+                                <a class="btn btn-ghost btn-sm" asp-action="Edit" asp-route-id="@m.Id">Editar</a>
+                                <a class="btn btn-danger btn-sm" asp-action="Delete" asp-route-id="@m.Id">Eliminar</a>
+                            </td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>
-    }
+    </div>
+
+    <div class="card panel">
+        <div class="section-title">Nueva mejora</div>
+        <form asp-action="Create" method="post">
+            <div class="field">
+                <label for="Nombre">Nombre <span class="req">*</span></label>
+                <input type="text" id="Nombre" name="Nombre" placeholder="Ej. Piscina o Balcón" required />
+            </div>
+            <div class="field">
+                <label for="Descripcion">Descripción <span class="req">*</span></label>
+                <textarea id="Descripcion" name="Descripcion" rows="3" placeholder="Descripción breve..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Crear mejora</button>
+            <div class="field-hint" style="margin-top:10px;">El nombre debe ser único.</div>
+        </form>
+    </div>
 </div>

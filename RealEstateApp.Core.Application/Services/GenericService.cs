@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using RealEstateApp.Core.Application.Interfaces;
 using RealEstateApp.Core.Domain.Interfaces;
 
@@ -56,7 +56,8 @@ namespace RealEstateApp.Core.Application.Services
             }
             catch (Exception ex)
             {
-                return (false, $"Error al crear: {ex.Message}", null);
+                var msg = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                return (false, $"Error al crear: {msg}", null);
             }
         }
 

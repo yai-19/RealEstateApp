@@ -7,7 +7,7 @@ using RealEstateApp.Core.Domain.Common.Enums;
 
 namespace RealEstateApp.Core.Application.Services
 {
-    public class OfertaService : GenericService<Oferta>, Interfaces.Services.IOfertaService
+    public class OfertaService : GenericService<Oferta>, RealEstateApp.Core.Application.Interfaces.IOfertaService, RealEstateApp.Core.Application.Interfaces.Services.IOfertaService
     {
         private readonly IOfertaRepository _ofertaRepository;
 
@@ -19,6 +19,11 @@ namespace RealEstateApp.Core.Application.Services
         public async Task<List<Oferta>> ObtenerOfertasPorPropiedadIdAsync(int propiedadId)
         {
             return await _ofertaRepository.GetByPropiedadIdAsync(propiedadId);
+        }
+
+        public async Task<List<Oferta>> GetByPropiedadIdAsync(int propiedadId)
+        {
+            return await ObtenerOfertasPorPropiedadIdAsync(propiedadId);
         }
 
         public async Task<(bool Exito, string Mensaje)> AceptarOfertaAsync(int ofertaId)
@@ -44,11 +49,6 @@ namespace RealEstateApp.Core.Application.Services
             {
                 return (false, $"Error al rechazar oferta: {ex.Message}");
             }
-        }
-
-        public Task<List<Oferta>> GetByPropiedadIdAsync(int propiedadId)
-        {
-            throw new NotImplementedException();
         }
     }
 }

@@ -1,6 +1,58 @@
 @{
-    ViewData["Title"] = "Perfil";
+    ViewData["Title"] = "Mi perfil";
+    ViewData["Crumb"] = "Agente";
+    var nombre = ViewBag.Nombre as string ?? "";
+    var apellido = ViewBag.Apellido as string ?? "";
+    var telefono = ViewBag.Telefono as string ?? "";
+    var fotoUrl = ViewBag.FotoUrl as string ?? "";
+    var initials = (nombre.Length > 0 ? nombre[0].ToString() : "") + (apellido.Length > 0 ? apellido[0].ToString() : "");
 }
 
-<h1>Perfil - Agente</h1>
-<p>Vista del perfil del Agente.</p>
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="card panel" style="max-width:480px; margin:0 auto;">
+    <form asp-action="Perfil" method="post" enctype="multipart/form-data">
+        <div style="display:flex;gap:14px;align-items:center;margin-bottom:18px;">
+            @if (!string.IsNullOrEmpty(fotoUrl))
+            {
+                <img src="@fotoUrl" class="avatar lg" style="object-fit:cover;" />
+            }
+            else
+            {
+                <div class="avatar lg" style="background:var(--wine)">@(string.IsNullOrEmpty(initials) ? "AG" : initials)</div>
+            }
+            <div style="flex:1;">
+                <label style="font-size:12.5px;font-weight:700;color:var(--text-dim);display:block;margin-bottom:4px;">Foto de perfil</label>
+                <input type="file" name="foto" accept=".jpg,.jpeg,.png" style="font-size:12px;" />
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="field">
+                <label for="nombre">Nombre <span class="req">*</span></label>
+                <input type="text" id="nombre" name="nombre" value="@nombre" required />
+            </div>
+            <div class="field">
+                <label for="apellido">Apellido <span class="req">*</span></label>
+                <input type="text" id="apellido" name="apellido" value="@apellido" required />
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="telefono">Teléfono <span class="req">*</span></label>
+            <input type="text" id="telefono" name="telefono" value="@telefono" required />
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:10px;">
+            <a class="btn btn-ghost" asp-action="Index">Volver atrás</a>
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        </div>
+    </form>
+</div>
