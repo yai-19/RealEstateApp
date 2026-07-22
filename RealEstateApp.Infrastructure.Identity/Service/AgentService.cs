@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Identity;
-using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.ViewModels.Account;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Interfaces;
 using RealEstateApp.Infrastructure.Identity.Entities;
-using RealEstateApp.Core.Application.Enums;
+using RealEstateApp.Core.Domain.Common.Enums;
+using RealEstateApp.Core.Application.Interfaces;
 
 namespace RealEstateApp.Infrastructure.Identity.Service
 {

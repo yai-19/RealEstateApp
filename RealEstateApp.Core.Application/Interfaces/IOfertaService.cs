@@ -7,5 +7,6 @@ namespace RealEstateApp.Core.Application.Interfaces
         Task<List<Oferta>> ObtenerOfertasPorPropiedadIdAsync(int propiedadId);
         Task<(bool Exito, string Mensaje)> AceptarOfertaAsync(int ofertaId);
         Task<(bool Exito, string Mensaje)> RechazarOfertaAsync(int ofertaId);
+        Task<List<Oferta>> GetByPropiedadIdAsync(int propiedadId);
     }
 }

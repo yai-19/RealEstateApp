@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using RealEstateApp.Core.Application.Dtos;
+using RealEstateApp.Core.Application.Dtos.Account;
 using RealEstateApp.Core.Application.Dtos.Cuenta;
 using RealEstateApp.Core.Application.Dtos.Propiedad;
 using RealEstateApp.Core.Application.Interfaces;
 using RealEstateApp.Core.Domain.Interfaces;
 using RealEstateApp.Infrastructure.Identity.Entities;
 using RealEstateApp.Infrastructure.Identity.Service;
-using Microsoft.EntityFrameworkCore;
 using System.IO;
 
 namespace RealEstateApp.Infrastructure.Identity.Services;
@@ -195,4 +196,5 @@ public class AccountService : IAccountService
 
         return (true, "El agente y todas sus propiedades asociadas se eliminaron correctamente.");
     }
+    
 }
