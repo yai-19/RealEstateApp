@@ -1,4 +1,4 @@
-namespace RealEstateApp.Core.Application.Enums
+namespace RealEstateApp.Core.Domain.Common.Enums
 {
     public enum Roles
     {

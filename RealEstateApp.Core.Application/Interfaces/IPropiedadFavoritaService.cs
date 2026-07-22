@@ -1,7 +1,7 @@
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Application.ViewModels.Propiedades;
 
-namespace RealEstateApp.Core.Application.Interfaces.Services
+namespace RealEstateApp.Core.Application.Interfaces
 {
     public interface IPropiedadFavoritaService : IGenericService<PropiedadFavorita>
     {

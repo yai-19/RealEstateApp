@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Identity;
-using RealEstateApp.Core.Application.Enums;
+using RealEstateApp.Core.Domain.Common.Enums;
 using RealEstateApp.Infrastructure.Identity.Entities;
 
 namespace RealEstateApp.Infrastructure.Identity.Seeds

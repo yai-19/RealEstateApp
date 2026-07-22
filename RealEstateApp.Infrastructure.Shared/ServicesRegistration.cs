@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using RealEstateApp.Core.Application.Interfaces;
 
 namespace RealEstateApp.Infrastructure.Shared
 {
@@ -13,7 +14,7 @@ namespace RealEstateApp.Infrastructure.Shared
 
             #region Services IOC
             services.Configure<RealEstateApp.Core.Domain.Settings.MailSettings>(config.GetSection("MailSettings"));
-            services.AddTransient<RealEstateApp.Core.Application.Interfaces.Services.IEmailService, RealEstateApp.Infrastructure.Shared.Services.EmailService>();
+            services.AddTransient<IEmailService, RealEstateApp.Infrastructure.Shared.Services.EmailService>();
             #endregion
 
         }

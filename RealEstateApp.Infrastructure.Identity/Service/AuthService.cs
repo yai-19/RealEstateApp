@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
+using RealEstateApp.Core.Application.Dtos.Account;
 using RealEstateApp.Core.Application.Dtos.Cuenta;
 using RealEstateApp.Infrastructure.Identity.Entities;
 using System.IdentityModel.Tokens.Jwt;
@@ -143,6 +144,8 @@ namespace RealEstateApp.Infrastructure.Identity.Service
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
+
     }
 }
+
 

@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces;
-using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Application.ViewModels.Propiedades;
 using System.Security.Claims;
 using RealEstateApp.Core.Domain.Entities;
@@ -16,10 +15,10 @@ namespace RealEstateApp.Controllers
         private readonly IPropiedadFavoritaService _propiedadFavoritaService;
         private readonly ITipoPropiedadService _tipoPropiedadService;
         private readonly IMensajeService _mensajeService;
-        private readonly RealEstateApp.Core.Application.Interfaces.Services.IOfertaService _ofertaService;
+        private readonly IOfertaService _ofertaService;
         private readonly IAgentService _agentService;
 
-        public ClientController(IPropiedadService propiedadService, IPropiedadFavoritaService propiedadFavoritaService, ITipoPropiedadService tipoPropiedadService, IMensajeService mensajeService, RealEstateApp.Core.Application.Interfaces.Services.IOfertaService ofertaService, IAgentService agentService)
+        public ClientController(IPropiedadService propiedadService, IPropiedadFavoritaService propiedadFavoritaService, ITipoPropiedadService tipoPropiedadService, IMensajeService mensajeService, IOfertaService ofertaService, IAgentService agentService)
         {
             _propiedadService = propiedadService;
             _propiedadFavoritaService = propiedadFavoritaService;

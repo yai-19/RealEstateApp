@@ -1,4 +1,3 @@
-using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Interfaces;
 using AutoMapper;
@@ -7,7 +6,7 @@ using RealEstateApp.Core.Domain.Common.Enums;
 
 namespace RealEstateApp.Core.Application.Services
 {
-    public class OfertaService : GenericService<Oferta>, RealEstateApp.Core.Application.Interfaces.IOfertaService, RealEstateApp.Core.Application.Interfaces.Services.IOfertaService
+    public class OfertaService : GenericService<Oferta>, IOfertaService
     {
         private readonly IOfertaRepository _ofertaRepository;
 

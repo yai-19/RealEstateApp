@@ -1,5 +1,5 @@
-@using Microsoft.AspNetCore.Identity
-@using RealEstateApp.Core.Application.Enums
+@* @using Microsoft.AspNetCore.Identity *@
+@using RealEstateApp.Core.Domain.Common.Enums
 
 <!DOCTYPE html>
 <html lang="es">
@@ -14,7 +14,7 @@
 </head>
 <body data-theme="light">
     <div class="shell">
-        <!-- ============ SIDEBAR ============ -->
+
         <aside class="sidebar">
             <div class="brand">
                 <svg class="brand-mark" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
@@ -27,7 +27,6 @@
                 <div class="brand-name">RealEstateApp<span>Bienes Raíces</span></div>
             </div>
 
-            <!-- PUBLICO -->
             <div class="nav-group">
                 <div class="nav-title">Público</div>
                 <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Home" asp-action="Index"><span class="dot"></span>Home</a>
@@ -86,7 +85,6 @@
             }
         </aside>
 
-        <!-- ============ MAIN ============ -->
         <div class="main">
             <div class="topbar">
                 <div class="topbar-left">

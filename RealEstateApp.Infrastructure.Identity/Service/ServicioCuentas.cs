@@ -1,8 +1,9 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using RealEstateApp.Core.Application.Dtos.Account;
-using RealEstateApp.Core.Application.Enums;
+using RealEstateApp.Core.Application.Interfaces;
 using RealEstateApp.Core.Application.Interfaces.Services;
+using RealEstateApp.Core.Domain.Common.Enums;
 using RealEstateApp.Infrastructure.Identity.Entities;
 using System.Text;
 
@@ -26,7 +27,7 @@ namespace RealEstateApp.Infrastructure.Identity.Service
             AutenticacionResponse response = new();
 
             var user = await _userManager.FindByEmailAsync(request.Correo) ?? await _userManager.FindByNameAsync(request.Correo);
-            
+
             if (user == null)
             {
                 response.TieneError = true;
@@ -51,7 +52,7 @@ namespace RealEstateApp.Infrastructure.Identity.Service
             response.Id = user.Id;
             response.Correo = user.Email ?? "";
             response.NombreUsuario = user.UserName ?? "";
-            
+
             var rolesList = await _userManager.GetRolesAsync(user).ConfigureAwait(false);
             response.Roles = rolesList.ToList();
             response.EstaVerificado = user.EmailConfirmed;
@@ -107,7 +108,7 @@ namespace RealEstateApp.Infrastructure.Identity.Service
                 {
 
                     var verificationUri = await SendVerificationEmailUri(user, origin);
-                    
+
                     await _emailService.SendAsync(new RealEstateApp.Core.Application.Dtos.Email.EmailRequest
                     {
                         To = user.Email,

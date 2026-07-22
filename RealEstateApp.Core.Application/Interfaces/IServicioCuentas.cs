@@ -1,4 +1,4 @@
-using RealEstateApp.Core.Application.Dtos.Account;
+﻿using RealEstateApp.Core.Application.Dtos.Account;
 
 namespace RealEstateApp.Core.Application.Interfaces.Services
 {
@@ -10,3 +10,4 @@ namespace RealEstateApp.Core.Application.Interfaces.Services
         Task CerrarSesionAsync();
     }
 }
+
