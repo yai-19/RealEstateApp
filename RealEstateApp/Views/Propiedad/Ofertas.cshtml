@@ -4,6 +4,8 @@
     ViewData["Title"] = "Gestión de ofertas";
     ViewData["Crumb"] = "Agente";
     int propiedadId = ViewBag.PropiedadId != null ? (int)ViewBag.PropiedadId : 0;
+    var clientesMap = ViewBag.ClientesMap as Dictionary<string, RealEstateApp.Core.Application.Dtos.Cuenta.RespuestaUsuarioDto>;
+    var mensajesMap = ViewBag.MensajesMap as Dictionary<string, string>;
 }
 
 @if (TempData["Message"] != null)
@@ -21,6 +23,9 @@
     <table>
         <thead>
             <tr>
+                <th>Cliente</th>
+                <th>Correo</th>
+                <th>Mensaje / Consulta</th>
                 <th>Fecha</th>
                 <th>Monto (RD$)</th>
                 <th>Estado</th>
@@ -31,15 +36,23 @@
             @if (!Model.Any())
             {
                 <tr>
-                    <td colspan="4" style="text-align:center; color:var(--text-dim);">No se han recibido ofertas por esta propiedad.</td>
+                    <td colspan="7" style="text-align:center; color:var(--text-dim);">No se han recibido ofertas por esta propiedad.</td>
                 </tr>
             }
             else
             {
                 @foreach (var o in Model)
                 {
+                    var clienteInfo = clientesMap != null && clientesMap.ContainsKey(o.ClienteId) ? clientesMap[o.ClienteId] : null;
+                    var nombreCliente = clienteInfo != null ? $"{clienteInfo.Nombre} {clienteInfo.Apellido}" : "Cliente";
+                    var correoCliente = clienteInfo != null ? clienteInfo.Correo : "N/A";
+                    var mensajeCliente = mensajesMap != null && mensajesMap.ContainsKey(o.ClienteId) ? mensajesMap[o.ClienteId] : "Sin mensaje enviado";
                     var cls = o.Estado == EstadoOferta.Pendiente ? "pending" : (o.Estado == EstadoOferta.Rechazada ? "rejected" : "accepted");
+
                     <tr>
+                        <td style="font-weight:700">@nombreCliente</td>
+                        <td style="color:var(--text-dim)">@correoCliente</td>
+                        <td style="font-size:12.5px; color:var(--text-dim); max-width:220px;">@mensajeCliente</td>
                         <td>@o.Fecha.ToString("dd MMM yyyy, HH:mm")</td>
                         <td style="font-weight:700">RD$ @o.Monto.ToString("N0")</td>
                         <td><span class="badge @cls">@o.Estado</span></td>

@@ -98,13 +98,27 @@
             </div>
 
             <div class="field">
-                <label asp-for="ImagenesFiles">Imágenes de la propiedad <span class="req">*</span></label>
-                <div class="file-drop" style="position:relative; overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center;">
-                    <input asp-for="ImagenesFiles" id="PropImagenesFiles" type="file" multiple accept=".jpg,.jpeg,.png" style="position:absolute; top:0; left:0; width:100%; height:100%; opacity:0; cursor:pointer; z-index:2;" />
-                    <span id="prop-file-drop-text">Selecciona de 1 a 4 imágenes (.jpg, .jpeg, .png)</span>
-                    <div id="prop-files-preview" style="display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; position:relative; z-index:1;"></div>
+                <label style="font-weight:700; margin-bottom:4px; display:block;">Imágenes de la propiedad (Hasta 4 fotos)</label>
+                <span style="font-size:12px; color:var(--text-dim); margin-bottom:10px; display:block;">La primera foto seleccionada será la foto principal de la propiedad.</span>
+                
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:6px;">
+                    <div style="border:1px dashed var(--border); padding:10px; border-radius:8px; background:rgba(255,255,255,0.02);">
+                        <label style="font-size:12.5px; font-weight:600;">Foto Principal (Obligatoria) <span class="req">*</span></label>
+                        <input type="file" name="ImagenesFiles" accept=".jpg,.jpeg,.png" required style="margin-top:6px; font-size:12px; width:100%;" />
+                    </div>
+                    <div style="border:1px dashed var(--border); padding:10px; border-radius:8px; background:rgba(255,255,255,0.02);">
+                        <label style="font-size:12.5px; font-weight:600;">Foto Secundaria 1 (Opcional)</label>
+                        <input type="file" name="ImagenesFiles" accept=".jpg,.jpeg,.png" style="margin-top:6px; font-size:12px; width:100%;" />
+                    </div>
+                    <div style="border:1px dashed var(--border); padding:10px; border-radius:8px; background:rgba(255,255,255,0.02);">
+                        <label style="font-size:12.5px; font-weight:600;">Foto Secundaria 2 (Opcional)</label>
+                        <input type="file" name="ImagenesFiles" accept=".jpg,.jpeg,.png" style="margin-top:6px; font-size:12px; width:100%;" />
+                    </div>
+                    <div style="border:1px dashed var(--border); padding:10px; border-radius:8px; background:rgba(255,255,255,0.02);">
+                        <label style="font-size:12.5px; font-weight:600;">Foto Secundaria 3 (Opcional)</label>
+                        <input type="file" name="ImagenesFiles" accept=".jpg,.jpeg,.png" style="margin-top:6px; font-size:12px; width:100%;" />
+                    </div>
                 </div>
-                <span asp-validation-for="ImagenesFiles" class="req"></span>
             </div>
 
             <div style="display:flex;gap:10px;">

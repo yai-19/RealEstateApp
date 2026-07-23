@@ -40,6 +40,10 @@ namespace RealEstateApp.Controllers
 
             ViewBag.Filters = filters ?? new PropertyFilterViewModel();
             ViewBag.Favorites = (await _propiedadFavoritaService.GetFavoritesByUserIdAsync(GetUserId())).Select(p => p.Id).ToList();
+            
+            var todasOfertas = await _ofertaService.ObtenerTodosAsync<RealEstateApp.Core.Domain.Entities.Oferta>();
+            ViewBag.OfertasCliente = todasOfertas.Where(o => o.ClienteId == GetUserId()).ToList();
+            
             return View(properties);
         }
 

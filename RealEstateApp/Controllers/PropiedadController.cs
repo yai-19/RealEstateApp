@@ -19,19 +19,25 @@ public class PropiedadController : Controller
     private readonly ITipoPropiedadService _tipoPropiedadService;
     private readonly ITipoVentaService _tipoVentaService;
     private readonly IMejoraService _mejoraService;
+    private readonly IAccountService _accountService;
+    private readonly IMensajeService _mensajeService;
 
     public PropiedadController(
         IPropiedadService propiedadService,
         IOfertaService ofertaService,
         ITipoPropiedadService tipoPropiedadService,
         ITipoVentaService tipoVentaService,
-        IMejoraService mejoraService)
+        IMejoraService mejoraService,
+        IAccountService accountService,
+        IMensajeService mensajeService)
     {
         _propiedadService = propiedadService;
         _ofertaService = ofertaService;
         _tipoPropiedadService = tipoPropiedadService;
         _tipoVentaService = tipoVentaService;
         _mejoraService = mejoraService;
+        _accountService = accountService;
+        _mensajeService = mensajeService;
     }
 
     public IActionResult Index() => RedirectToAction(nameof(Mantenimiento));
@@ -153,6 +159,27 @@ public class PropiedadController : Controller
     public async Task<IActionResult> Ofertas(int propiedadId)
     {
         var ofertas = await _ofertaService.ObtenerOfertasPorPropiedadIdAsync(propiedadId);
+        var clientes = await _accountService.GetUsersByRoleAsync("Cliente");
+        ViewBag.ClientesMap = clientes.ToDictionary(c => c.Id, c => c);
+        
+        var todosMensajes = await _mensajeService.ObtenerTodosAsync<RealEstateApp.Core.Domain.Entities.Mensaje>();
+        var mensajesPropiedad = todosMensajes.Where(m => m.PropiedadId == propiedadId).ToList();
+
+        var mensajesMap = new Dictionary<string, string>();
+        foreach (var c in clientes)
+        {
+            var ultimoMsg = mensajesPropiedad
+                .Where(m => string.Equals(m.RemitenteId, c.Id, StringComparison.OrdinalIgnoreCase) || 
+                            string.Equals(m.DestinatarioId, c.Id, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(m => m.Fecha)
+                .FirstOrDefault();
+
+            if (ultimoMsg != null)
+            {
+                mensajesMap[c.Id] = ultimoMsg.Contenido;
+            }
+        }
+        ViewBag.MensajesMap = mensajesMap;
         ViewBag.PropiedadId = propiedadId;
         return View(ofertas);
     }

@@ -46,10 +46,14 @@
                                 @(c.EstaActivo ? "Activo" : "Inactivo")
                             </span>
                         </td>
-                        <td class="row-actions">
+                        <td class="row-actions" style="display:flex;gap:6px;align-items:center;">
                             <a class="btn btn-ghost btn-sm" asp-action="CambiarEstadoCliente" asp-route-id="@c.Id" asp-route-estado="@(!c.EstaActivo)">
                                 @(c.EstaActivo ? "Inactivar" : "Activar")
                             </a>
+                            <form asp-action="EliminarCliente" method="post" onsubmit="return confirm('¿Está seguro de que desea eliminar este cliente?');" style="display:inline;">
+                                <input type="hidden" name="id" value="@c.Id" />
+                                <button type="submit" class="btn btn-ghost btn-sm" style="color:#ef4444;">Eliminar</button>
+                            </form>
                         </td>
                     </tr>
                 }
