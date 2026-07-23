@@ -23,13 +23,16 @@ namespace RealEstateApp.Infrastructure.Shared.Services
             {
 
                 var email = new MimeMessage();
-                email.Sender = MailboxAddress.Parse(request.From ?? _mailSettings.EmailFrom);
+                var fromAddress = MailboxAddress.Parse(request.From ?? _mailSettings.EmailFrom);
+                email.From.Add(fromAddress);
+                email.Sender = fromAddress;
                 email.To.Add(MailboxAddress.Parse(request.To));
                 email.Subject = request.Subject;
                 var builder = new BodyBuilder { HtmlBody = request.Body };
                 email.Body = builder.ToMessageBody();
 
                 using SmtpClient smtp = new SmtpClient();
+                smtp.ServerCertificateValidationCallback = (s, c, h, e) => true;
                 await smtp.ConnectAsync(_mailSettings.SmtpHost, _mailSettings.SmtpPort, SecureSocketOptions.StartTls);
                 await smtp.AuthenticateAsync(_mailSettings.SmtpUser, _mailSettings.SmtpPass);
                 await smtp.SendAsync(email);

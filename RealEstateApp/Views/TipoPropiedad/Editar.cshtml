@@ -1,0 +1,34 @@
+@model RealEstateApp.Core.Application.ViewModels.MantenimientoTipoPropiedadVm
+@{
+    ViewData["Title"] = "Editar tipo de propiedad";
+    ViewData["Crumb"] = "Administrador";
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="card panel" style="max-width:540px; margin:0 auto;">
+    <h3 style="margin-bottom:16px;">Editar tipo de propiedad</h3>
+    <form asp-action="Editar" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="field">
+            <label asp-for="Nombre">Nombre <span class="req">*</span></label>
+            <input asp-for="Nombre" placeholder="Ej. Penthouse" required />
+            <span asp-validation-for="Nombre" class="req"></span>
+        </div>
+
+        <div class="field">
+            <label asp-for="Descripcion">Descripción <span class="req">*</span></label>
+            <textarea asp-for="Descripcion" rows="3" placeholder="Descripción breve..." required></textarea>
+            <span asp-validation-for="Descripcion" class="req"></span>
+        </div>
+
+        <div style="display:flex; gap:10px; margin-top:14px;">
+            <a class="btn btn-ghost" asp-action="Mantenimiento">Volver atrás</a>
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
+        </div>
+    </form>
+</div>

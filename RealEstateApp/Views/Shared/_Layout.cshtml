@@ -64,6 +64,7 @@
                     <div class="nav-title">Administrador</div>
                     <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Administrador" && ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")" asp-controller="Administrador" asp-action="Index"><span class="dot"></span>Home del administrador</a>
                     <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Administrador" && ViewContext.RouteData.Values["Action"]?.ToString() == "Agentes" ? "active" : "")" asp-controller="Administrador" asp-action="Agentes"><span class="dot"></span>Listado de agentes</a>
+                    <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Administrador" && ViewContext.RouteData.Values["Action"]?.ToString() == "Clientes" ? "active" : "")" asp-controller="Administrador" asp-action="Clientes"><span class="dot"></span>Listado de clientes</a>
                     <a class="nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "TipoPropiedad" || ViewContext.RouteData.Values["Controller"]?.ToString() == "TipoVenta" || ViewContext.RouteData.Values["Controller"]?.ToString() == "Mejora" ? "active" : "")" asp-controller="TipoPropiedad" asp-action="Index"><span class="dot"></span>Catálogos</a>
                 </div>
             }

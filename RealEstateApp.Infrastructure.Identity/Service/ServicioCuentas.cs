@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using RealEstateApp.Core.Application.Dtos.Account;
 using RealEstateApp.Core.Application.Interfaces;
@@ -35,17 +35,19 @@ namespace RealEstateApp.Infrastructure.Identity.Service
                 return response;
             }
 
+            if (!user.EstaActivo)
+            {
+                await _signInManager.SignOutAsync();
+                response.TieneError = true;
+                response.Error = "La cuenta se encuentra inactiva. Comuníquese con un administrador.";
+                return response;
+            }
+
             var result = await _signInManager.PasswordSignInAsync(user.UserName ?? "", request.Clave, false, lockoutOnFailure: false);
             if (!result.Succeeded)
             {
                 response.TieneError = true;
                 response.Error = $"Credenciales inválidas para {request.Correo}";
-                return response;
-            }
-            if (!user.EstaActivo)
-            {
-                response.TieneError = true;
-                response.Error = $"La cuenta se encuentra inactiva. Comuníquese con un administrador.";
                 return response;
             }
 
@@ -153,7 +155,7 @@ namespace RealEstateApp.Infrastructure.Identity.Service
         {
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-            var route = "User/ConfirmEmail";
+            var route = "Account/ConfirmEmail";
             var uri = new Uri(string.Concat($"{origin}/", route));
             var verificationUri = QueryHelpers.AddQueryString(uri.ToString(), "userId", user.Id);
             verificationUri = QueryHelpers.AddQueryString(verificationUri, "token", code);

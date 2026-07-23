@@ -1,4 +1,4 @@
-@model List<RealEstateApp.Core.Application.Dtos.Propiedad.RespuestaPropiedadDto>
+@model List<RealEstateApp.Core.Application.ViewModels.Propiedades.PropertyViewModel>
 @{
     ViewData["Title"] = "Mantenimiento propiedades";
     ViewData["Crumb"] = "Agente";
@@ -45,11 +45,11 @@
                 {
                     <tr>
                         <td style="font-weight:700">@p.Codigo</td>
-                        <td>@p.NombreTipoPropiedad</td>
-                        <td>@p.NombreTipoVenta</td>
+                        <td>@p.TipoPropiedad</td>
+                        <td>@p.TipoVenta</td>
                         <td>RD$ @p.Precio.ToString("N0")</td>
-                        <td>@p.CantidadHabitaciones</td>
-                        <td>@p.CantidadBanos</td>
+                        <td>@p.Habitaciones</td>
+                        <td>@p.Banos</td>
                         <td>@p.Tamano m²</td>
                         <td class="row-actions">
                             <form asp-action="Eliminar" method="post" style="display:inline;" onsubmit="return confirm('¿Estás seguro de eliminar esta propiedad?');">
