@@ -18,17 +18,20 @@ public class PropiedadController : Controller
     private readonly IOfertaService _ofertaService;
     private readonly ITipoPropiedadService _tipoPropiedadService;
     private readonly ITipoVentaService _tipoVentaService;
+    private readonly IMejoraService _mejoraService;
 
     public PropiedadController(
         IPropiedadService propiedadService,
         IOfertaService ofertaService,
         ITipoPropiedadService tipoPropiedadService,
-        ITipoVentaService tipoVentaService)
+        ITipoVentaService tipoVentaService,
+        IMejoraService mejoraService)
     {
         _propiedadService = propiedadService;
         _ofertaService = ofertaService;
         _tipoPropiedadService = tipoPropiedadService;
         _tipoVentaService = tipoVentaService;
+        _mejoraService = mejoraService;
     }
 
     public IActionResult Index() => RedirectToAction(nameof(Mantenimiento));
@@ -36,8 +39,8 @@ public class PropiedadController : Controller
     public async Task<IActionResult> Mantenimiento()
     {
         var agenteId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var props = await _propiedadService.ObtenerTodosAsync<RespuestaPropiedadDto>();
-        var misProps = props.Where(p => p.IdAgente == agenteId && p.Estado == "Disponible").ToList();
+        var props = await _propiedadService.GetPropertiesByAgentIdAsync(agenteId!);
+        var misProps = props.Where(p => p.Estado == "Disponible").ToList();
         return View(misProps);
     }
 
@@ -45,6 +48,7 @@ public class PropiedadController : Controller
     {
         ViewBag.TiposPropiedad = await _tipoPropiedadService.ObtenerTodosAsync<RespuestaTipoPropiedadDto>();
         ViewBag.TiposVenta = await _tipoVentaService.ObtenerTodosAsync<RespuestaTipoVentaDto>();
+        ViewBag.Mejoras = await _mejoraService.ObtenerTodosAsync<MantenimientoMejoraVm>();
         return View(new MantenimientoPropiedadVm());
     }
 
@@ -55,6 +59,7 @@ public class PropiedadController : Controller
         {
             ViewBag.TiposPropiedad = await _tipoPropiedadService.ObtenerTodosAsync<RespuestaTipoPropiedadDto>();
             ViewBag.TiposVenta = await _tipoVentaService.ObtenerTodosAsync<RespuestaTipoVentaDto>();
+            ViewBag.Mejoras = await _mejoraService.ObtenerTodosAsync<MantenimientoMejoraVm>();
             return View(model);
         }
 
@@ -84,6 +89,7 @@ public class PropiedadController : Controller
         {
             ViewBag.TiposPropiedad = await _tipoPropiedadService.ObtenerTodosAsync<RespuestaTipoPropiedadDto>();
             ViewBag.TiposVenta = await _tipoVentaService.ObtenerTodosAsync<RespuestaTipoVentaDto>();
+            ViewBag.Mejoras = await _mejoraService.ObtenerTodosAsync<MantenimientoMejoraVm>();
             ModelState.AddModelError("", result.Mensaje);
             return View(model);
         }
