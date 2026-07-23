@@ -75,6 +75,14 @@ public class AdministradorController : Controller
         return RedirectToAction(nameof(Clientes));
     }
 
+    [HttpPost]
+    public async Task<IActionResult> EliminarCliente(string id)
+    {
+        var res = await _accountService.DeleteClientCascadeAsync(id);
+        TempData["Message"] = res.Mensaje;
+        return RedirectToAction(nameof(Clientes));
+    }
+
     public async Task<IActionResult> ListarAdministradores()
     {
         var admins = await _accountService.GetUsersByRoleAsync("Administrador");

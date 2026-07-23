@@ -196,5 +196,16 @@ public class AccountService : IAccountService
 
         return (true, "El agente y todas sus propiedades asociadas se eliminaron correctamente.");
     }
-    
+
+    public async Task<(bool Exito, string Mensaje)> DeleteClientCascadeAsync(string id)
+    {
+        var client = await _userManager.FindByIdAsync(id);
+        if (client == null) return (false, "Cliente no encontrado");
+
+        var result = await _userManager.DeleteAsync(client);
+        if (!result.Succeeded)
+            return (false, "Error al eliminar el cliente de la base de datos.");
+
+        return (true, "El cliente ha sido eliminado correctamente.");
+    }
 }

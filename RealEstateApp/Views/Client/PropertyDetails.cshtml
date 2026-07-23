@@ -34,6 +34,24 @@
                 }
             </div>
         </div>
+        
+        @{
+            var ofertasDetalle = ViewBag.Ofertas as List<RealEstateApp.Core.Domain.Entities.Oferta>;
+            var ofertaUsuario = ofertasDetalle?.FirstOrDefault();
+        }
+        @if (ofertaUsuario != null)
+        {
+            <div class="card panel" style="background:#fff3cd; border: 1px solid #ffeeba; color:#856404; margin-top:14px; padding:14px; border-radius:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <strong style="font-size:15px;">🏷️ Has realizado una oferta por esta propiedad</strong>
+                        <div style="font-size:13px; margin-top:4px;">Monto ofertado: <strong>RD$ @ofertaUsuario.Monto.ToString("N0")</strong> · Estado actual: <strong style="text-transform:uppercase;">@ofertaUsuario.Estado</strong></div>
+                    </div>
+                    <span class="badge" style="background:#856404; color:#fff; padding:6px 12px; font-weight:bold; border-radius:4px;">@ofertaUsuario.Estado</span>
+                </div>
+            </div>
+        }
+
         <div class="card panel">
             <div style="display:flex;justify-content:space-between;align-items:start;">
                 <div>
