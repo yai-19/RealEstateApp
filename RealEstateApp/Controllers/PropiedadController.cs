@@ -18,24 +18,35 @@ public class PropiedadController : Controller
     private readonly IOfertaService _ofertaService;
     private readonly ITipoPropiedadService _tipoPropiedadService;
     private readonly ITipoVentaService _tipoVentaService;
+    private readonly IMejoraService _mejoraService;
+    private readonly IAccountService _accountService;
+    private readonly IMensajeService _mensajeService;
 
     public PropiedadController(
         IPropiedadService propiedadService,
         IOfertaService ofertaService,
         ITipoPropiedadService tipoPropiedadService,
-        ITipoVentaService tipoVentaService)
+        ITipoVentaService tipoVentaService,
+        IMejoraService mejoraService,
+        IAccountService accountService,
+        IMensajeService mensajeService)
     {
         _propiedadService = propiedadService;
         _ofertaService = ofertaService;
         _tipoPropiedadService = tipoPropiedadService;
         _tipoVentaService = tipoVentaService;
+        _mejoraService = mejoraService;
+        _accountService = accountService;
+        _mensajeService = mensajeService;
     }
+
+    public IActionResult Index() => RedirectToAction(nameof(Mantenimiento));
 
     public async Task<IActionResult> Mantenimiento()
     {
         var agenteId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        var props = await _propiedadService.ObtenerTodosAsync<RespuestaPropiedadDto>();
-        var misProps = props.Where(p => p.IdAgente == agenteId && p.Estado == "Disponible").ToList();
+        var props = await _propiedadService.GetPropertiesByAgentIdAsync(agenteId!);
+        var misProps = props.Where(p => p.Estado == "Disponible").ToList();
         return View(misProps);
     }
 
@@ -43,6 +54,7 @@ public class PropiedadController : Controller
     {
         ViewBag.TiposPropiedad = await _tipoPropiedadService.ObtenerTodosAsync<RespuestaTipoPropiedadDto>();
         ViewBag.TiposVenta = await _tipoVentaService.ObtenerTodosAsync<RespuestaTipoVentaDto>();
+        ViewBag.Mejoras = await _mejoraService.ObtenerTodosAsync<MantenimientoMejoraVm>();
         return View(new MantenimientoPropiedadVm());
     }
 
@@ -53,6 +65,7 @@ public class PropiedadController : Controller
         {
             ViewBag.TiposPropiedad = await _tipoPropiedadService.ObtenerTodosAsync<RespuestaTipoPropiedadDto>();
             ViewBag.TiposVenta = await _tipoVentaService.ObtenerTodosAsync<RespuestaTipoVentaDto>();
+            ViewBag.Mejoras = await _mejoraService.ObtenerTodosAsync<MantenimientoMejoraVm>();
             return View(model);
         }
 
@@ -80,27 +93,41 @@ public class PropiedadController : Controller
         var result = await _propiedadService.CrearAsync(dto);
         if (!result.Exito)
         {
+            ViewBag.TiposPropiedad = await _tipoPropiedadService.ObtenerTodosAsync<RespuestaTipoPropiedadDto>();
+            ViewBag.TiposVenta = await _tipoVentaService.ObtenerTodosAsync<RespuestaTipoVentaDto>();
+            ViewBag.Mejoras = await _mejoraService.ObtenerTodosAsync<MantenimientoMejoraVm>();
             ModelState.AddModelError("", result.Mensaje);
             return View(model);
         }
 
-        if (model.ImagenesFiles != null && model.ImagenesFiles.Count > 0)
+        if (result.Id.HasValue)
         {
-            var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "propiedades", codigo);
-            if (!Directory.Exists(uploadPath)) Directory.CreateDirectory(uploadPath);
-
-            int contador = 1;
-            foreach (var archivo in model.ImagenesFiles.Take(4))
+            if (model.MejorasIds != null && model.MejorasIds.Count > 0)
             {
-                var extension = Path.GetExtension(archivo.FileName);
-                var fileName = $"img_{contador}{extension}";
-                var filePath = Path.Combine(uploadPath, fileName);
+                await _propiedadService.AgregarMejorasAsync(result.Id.Value, model.MejorasIds);
+            }
 
-                using (var stream = new FileStream(filePath, FileMode.Create))
+            if (model.ImagenesFiles != null && model.ImagenesFiles.Count > 0)
+            {
+                var uploadPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "propiedades", codigo);
+                if (!Directory.Exists(uploadPath)) Directory.CreateDirectory(uploadPath);
+
+                var imgUrls = new List<string>();
+                int contador = 1;
+                foreach (var archivo in model.ImagenesFiles.Take(4))
                 {
-                    await archivo.CopyToAsync(stream);
+                    var extension = Path.GetExtension(archivo.FileName);
+                    var fileName = $"img_{contador}{extension}";
+                    var filePath = Path.Combine(uploadPath, fileName);
+
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        await archivo.CopyToAsync(stream);
+                    }
+                    imgUrls.Add($"/uploads/propiedades/{codigo}/{fileName}");
+                    contador++;
                 }
-                contador++;
+                await _propiedadService.AgregarImagenesAsync(result.Id.Value, imgUrls);
             }
         }
 
@@ -132,6 +159,27 @@ public class PropiedadController : Controller
     public async Task<IActionResult> Ofertas(int propiedadId)
     {
         var ofertas = await _ofertaService.ObtenerOfertasPorPropiedadIdAsync(propiedadId);
+        var clientes = await _accountService.GetUsersByRoleAsync("Cliente");
+        ViewBag.ClientesMap = clientes.ToDictionary(c => c.Id, c => c);
+        
+        var todosMensajes = await _mensajeService.ObtenerTodosAsync<RealEstateApp.Core.Domain.Entities.Mensaje>();
+        var mensajesPropiedad = todosMensajes.Where(m => m.PropiedadId == propiedadId).ToList();
+
+        var mensajesMap = new Dictionary<string, string>();
+        foreach (var c in clientes)
+        {
+            var ultimoMsg = mensajesPropiedad
+                .Where(m => string.Equals(m.RemitenteId, c.Id, StringComparison.OrdinalIgnoreCase) || 
+                            string.Equals(m.DestinatarioId, c.Id, StringComparison.OrdinalIgnoreCase))
+                .OrderByDescending(m => m.Fecha)
+                .FirstOrDefault();
+
+            if (ultimoMsg != null)
+            {
+                mensajesMap[c.Id] = ultimoMsg.Contenido;
+            }
+        }
+        ViewBag.MensajesMap = mensajesMap;
         ViewBag.PropiedadId = propiedadId;
         return View(ofertas);
     }

@@ -7,5 +7,7 @@ public class RespuestaUsuarioDto
     public string Apellido { get; set; } = string.Empty;
     public string Correo { get; set; } = string.Empty;
     public string NombreUsuario { get; set; } = string.Empty;
+    public string Telefono { get; set; } = string.Empty;
+    public string FotoUrl { get; set; } = string.Empty;
     public bool EstaActivo { get; set; }
 }

@@ -1,0 +1,175 @@
+@model RealEstateApp.Core.Application.ViewModels.MantenimientoPropiedadVm
+@{
+    ViewData["Title"] = "Crear propiedad";
+    ViewData["Crumb"] = "Agente";
+    var tiposPropiedades = ViewBag.TiposPropiedad as IEnumerable<RealEstateApp.Core.Application.Dtos.TipoPropiedad.RespuestaTipoPropiedadDto>;
+    var tiposVentas = ViewBag.TiposVenta as IEnumerable<RealEstateApp.Core.Application.Dtos.TipoVenta.RespuestaTipoVentaDto>;
+}
+
+<div class="two-col">
+    <div class="card panel">
+        <form asp-action="Crear" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label asp-for="TipoPropiedadId">Tipo de propiedad <span class="req">*</span></label>
+                    <select asp-for="TipoPropiedadId">
+                        <option value="">Seleccione tipo</option>
+                        @if (tiposPropiedades != null)
+                        {
+                            foreach (var tp in tiposPropiedades)
+                            {
+                                <option value="@tp.Id">@tp.Nombre</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="TipoPropiedadId" class="req"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="TipoVentaId">Tipo de venta <span class="req">*</span></label>
+                    <select asp-for="TipoVentaId">
+                        <option value="">Seleccione venta</option>
+                        @if (tiposVentas != null)
+                        {
+                            foreach (var tv in tiposVentas)
+                            {
+                                <option value="@tv.Id">@tv.Nombre</option>
+                            }
+                        }
+                    </select>
+                    <span asp-validation-for="TipoVentaId" class="req"></span>
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label asp-for="Precio">Precio (RD$) <span class="req">*</span></label>
+                    <input asp-for="Precio" type="number" step="0.01" placeholder="12,500,000" />
+                    <span asp-validation-for="Precio" class="req"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Tamano">Tamaño (m²) <span class="req">*</span></label>
+                    <input asp-for="Tamano" type="number" step="0.01" placeholder="320" />
+                    <span asp-validation-for="Tamano" class="req"></span>
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label asp-for="CantidadHabitaciones">Habitaciones <span class="req">*</span></label>
+                    <input asp-for="CantidadHabitaciones" type="number" placeholder="4" />
+                    <span asp-validation-for="CantidadHabitaciones" class="req"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="CantidadBanos">Baños <span class="req">*</span></label>
+                    <input asp-for="CantidadBanos" type="number" placeholder="3" />
+                    <span asp-validation-for="CantidadBanos" class="req"></span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label asp-for="Descripcion">Descripción <span class="req">*</span></label>
+                <textarea asp-for="Descripcion" rows="3" placeholder="Describe la propiedad..."></textarea>
+                <span asp-validation-for="Descripcion" class="req"></span>
+            </div>
+
+            @{
+                var mejoras = ViewBag.Mejoras as IEnumerable<RealEstateApp.Core.Application.ViewModels.MantenimientoMejoraVm>;
+            }
+            <div class="field">
+                <label style="font-weight:700;">Mejoras de la propiedad</label>
+                <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:6px;">
+                    @if (mejoras != null && mejoras.Any())
+                    {
+                        foreach (var m in mejoras)
+                        {
+                            <label style="display:flex; align-items:center; gap:6px; border:1px solid var(--border); padding:6px 12px; border-radius:6px; font-size:13px; cursor:pointer;">
+                                <input type="checkbox" name="MejorasIds" value="@m.Id" />
+                                <span>@m.Nombre</span>
+                            </label>
+                        }
+                    }
+                    else
+                    {
+                        <span style="color:var(--text-dim); font-size:12px;">No hay mejoras registradas en el sistema.</span>
+                    }
+                </div>
+            </div>
+
+            <div class="field">
+                <label style="font-weight:700; margin-bottom:4px; display:block;">Imágenes de la propiedad (Hasta 4 fotos)</label>
+                <span style="font-size:12px; color:var(--text-dim); margin-bottom:10px; display:block;">La primera foto seleccionada será la foto principal de la propiedad.</span>
+                
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px; margin-top:6px;">
+                    <div style="border:1px dashed var(--border); padding:10px; border-radius:8px; background:rgba(255,255,255,0.02);">
+                        <label style="font-size:12.5px; font-weight:600;">Foto Principal (Obligatoria) <span class="req">*</span></label>
+                        <input type="file" name="ImagenesFiles" accept=".jpg,.jpeg,.png" required style="margin-top:6px; font-size:12px; width:100%;" />
+                    </div>
+                    <div style="border:1px dashed var(--border); padding:10px; border-radius:8px; background:rgba(255,255,255,0.02);">
+                        <label style="font-size:12.5px; font-weight:600;">Foto Secundaria 1 (Opcional)</label>
+                        <input type="file" name="ImagenesFiles" accept=".jpg,.jpeg,.png" style="margin-top:6px; font-size:12px; width:100%;" />
+                    </div>
+                    <div style="border:1px dashed var(--border); padding:10px; border-radius:8px; background:rgba(255,255,255,0.02);">
+                        <label style="font-size:12.5px; font-weight:600;">Foto Secundaria 2 (Opcional)</label>
+                        <input type="file" name="ImagenesFiles" accept=".jpg,.jpeg,.png" style="margin-top:6px; font-size:12px; width:100%;" />
+                    </div>
+                    <div style="border:1px dashed var(--border); padding:10px; border-radius:8px; background:rgba(255,255,255,0.02);">
+                        <label style="font-size:12.5px; font-weight:600;">Foto Secundaria 3 (Opcional)</label>
+                        <input type="file" name="ImagenesFiles" accept=".jpg,.jpeg,.png" style="margin-top:6px; font-size:12px; width:100%;" />
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:10px;">
+                <a class="btn btn-ghost" asp-action="Mantenimiento">Volver atrás</a>
+                <button type="submit" class="btn btn-primary">Crear propiedad</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="card panel">
+        <div class="section-title">Se genera automáticamente</div>
+        <div class="info-item" style="margin-bottom:12px;">
+            <div class="k">Código de propiedad</div>
+            <div class="v">6 dígitos únicos — autogenerado</div>
+        </div>
+        <div class="info-item" style="margin-bottom:12px;">
+            <div class="k">Agente asignado</div>
+            <div class="v">@User.Identity?.Name (sesión actual)</div>
+        </div>
+        <div class="info-item">
+            <div class="k">Estado inicial</div>
+            <div class="v"><span class="badge available">Disponible</span></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        var inputProps = document.getElementById('PropImagenesFiles');
+        if (inputProps) {
+            inputProps.addEventListener('change', function(e) {
+                var files = e.target.files;
+                var previewContainer = document.getElementById('prop-files-preview');
+                previewContainer.innerHTML = '';
+                if (files.length > 0) {
+                    document.getElementById('prop-file-drop-text').textContent = files.length + ' imágenes seleccionadas';
+                    Array.from(files).forEach(function(file) {
+                        var reader = new FileReader();
+                        reader.onload = function(ex) {
+                            var img = document.createElement('img');
+                            img.src = ex.target.result;
+                            img.style.maxHeight = '70px';
+                            img.style.borderRadius = '6px';
+                            img.style.border = '1px solid var(--border)';
+                            previewContainer.appendChild(img);
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+            });
+        }
+    </script>
+}

@@ -8,11 +8,45 @@ namespace RealEstateApp.Core.Application.Services;
 public class PropiedadService : GenericService<Propiedad>, IPropiedadService
 {
     private readonly IPropiedadRepository _propiedadRepository;
+    private readonly IGenericRepository<ImagenPropiedad> _imagenRepository;
+    private readonly IGenericRepository<PropiedadMejora> _propiedadMejoraRepository;
 
-    public PropiedadService(IGenericRepository<Propiedad> repository, IMapper mapper): base(repository, mapper)
+    public PropiedadService(
+        IPropiedadRepository propiedadRepository,
+        IGenericRepository<ImagenPropiedad> imagenRepository,
+        IGenericRepository<PropiedadMejora> propiedadMejoraRepository,
+        IMapper mapper)
+        : base(propiedadRepository, mapper)
     {
-        _propiedadRepository = repository as IPropiedadRepository 
-            ?? throw new InvalidOperationException("Repository is not IPropiedadRepository");
+        _propiedadRepository = propiedadRepository;
+        _imagenRepository = imagenRepository;
+        _propiedadMejoraRepository = propiedadMejoraRepository;
+    }
+
+    public async Task AgregarImagenesAsync(int propiedadId, List<string> urls)
+    {
+        if (urls == null || !urls.Any()) return;
+        foreach (var url in urls)
+        {
+            await _imagenRepository.AddAsync(new ImagenPropiedad
+            {
+                PropiedadId = propiedadId,
+                Url = url
+            });
+        }
+    }
+
+    public async Task AgregarMejorasAsync(int propiedadId, List<int> mejorasIds)
+    {
+        if (mejorasIds == null || !mejorasIds.Any()) return;
+        foreach (var mejoraId in mejorasIds)
+        {
+            await _propiedadMejoraRepository.AddAsync(new PropiedadMejora
+            {
+                PropiedadId = propiedadId,
+                MejoraId = mejoraId
+            });
+        }
     }
 
     public async Task<bool> CodigoExisteAsync(string codigo)

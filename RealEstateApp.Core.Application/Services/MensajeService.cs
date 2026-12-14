@@ -1,7 +1,7 @@
-using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Core.Domain.Entities;
 using RealEstateApp.Core.Domain.Interfaces;
 using AutoMapper;
+using RealEstateApp.Core.Application.Interfaces;
 
 namespace RealEstateApp.Core.Application.Services
 {

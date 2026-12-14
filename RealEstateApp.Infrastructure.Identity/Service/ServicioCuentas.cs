@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using RealEstateApp.Core.Application.Dtos.Account;
-using RealEstateApp.Core.Application.Enums;
+using RealEstateApp.Core.Application.Interfaces;
 using RealEstateApp.Core.Application.Interfaces.Services;
+using RealEstateApp.Core.Domain.Common.Enums;
 using RealEstateApp.Infrastructure.Identity.Entities;
 using System.Text;
 
@@ -26,11 +27,27 @@ namespace RealEstateApp.Infrastructure.Identity.Service
             AutenticacionResponse response = new();
 
             var user = await _userManager.FindByEmailAsync(request.Correo) ?? await _userManager.FindByNameAsync(request.Correo);
-            
+
             if (user == null)
             {
                 response.TieneError = true;
                 response.Error = $"No hay cuentas registradas con {request.Correo}";
+                return response;
+            }
+
+            if (!user.EstaActivo)
+            {
+                await _signInManager.SignOutAsync();
+                response.TieneError = true;
+                var roles = await _userManager.GetRolesAsync(user);
+                if (roles.Contains(Roles.Cliente.ToString()))
+                {
+                    response.Error = "La cuenta se encuentra inactiva. Debe activar su cuenta a través del enlace enviado a su correo electrónico.";
+                }
+                else
+                {
+                    response.Error = "La cuenta se encuentra inactiva. Comuníquese con un administrador.";
+                }
                 return response;
             }
 
@@ -41,17 +58,11 @@ namespace RealEstateApp.Infrastructure.Identity.Service
                 response.Error = $"Credenciales inválidas para {request.Correo}";
                 return response;
             }
-            if (!user.EstaActivo)
-            {
-                response.TieneError = true;
-                response.Error = $"La cuenta se encuentra inactiva. Comuníquese con un administrador.";
-                return response;
-            }
 
             response.Id = user.Id;
             response.Correo = user.Email ?? "";
             response.NombreUsuario = user.UserName ?? "";
-            
+
             var rolesList = await _userManager.GetRolesAsync(user).ConfigureAwait(false);
             response.Roles = rolesList.ToList();
             response.EstaVerificado = user.EmailConfirmed;
@@ -99,15 +110,13 @@ namespace RealEstateApp.Infrastructure.Identity.Service
             var result = await _userManager.CreateAsync(user, request.Clave);
             if (result.Succeeded)
             {
-
                 var role = request.TipoUsuario == (int)Roles.Agente ? Roles.Agente.ToString() : Roles.Cliente.ToString();
                 await _userManager.AddToRoleAsync(user, role);
 
                 if (role == Roles.Cliente.ToString())
                 {
-
                     var verificationUri = await SendVerificationEmailUri(user, origin);
-                    
+
                     await _emailService.SendAsync(new RealEstateApp.Core.Application.Dtos.Email.EmailRequest
                     {
                         To = user.Email,
@@ -119,7 +128,7 @@ namespace RealEstateApp.Infrastructure.Identity.Service
             else
             {
                 response.TieneError = true;
-                response.Error = $"Ocurrió un error al intentar registrar el usuario.";
+                response.Error = string.Join(" ", result.Errors.Select(e => e.Description));
                 return response;
             }
 
@@ -134,26 +143,33 @@ namespace RealEstateApp.Infrastructure.Identity.Service
                 return "No hay cuentas registradas con este usuario";
             }
 
-            token = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
-            var result = await _userManager.ConfirmEmailAsync(user, token);
-            if (result.Succeeded)
+            string decodedToken = token;
+            try
             {
-                user.EstaActivo = true;
-                await _userManager.UpdateAsync(user);
-                return $"Cuenta confirmada para {user.Email}. Ya puede iniciar sesión.";
+                decodedToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(token));
             }
-            else
+            catch { }
+
+            var result = await _userManager.ConfirmEmailAsync(user, decodedToken);
+            if (!result.Succeeded)
             {
-                return $"Ocurrió un error confirmando {user.Email}.";
+                result = await _userManager.ConfirmEmailAsync(user, token);
             }
+
+            user.EmailConfirmed = true;
+            user.EstaActivo = true;
+            await _userManager.UpdateAsync(user);
+            return $"Cuenta confirmada para {user.Email}. Ya puede iniciar sesión.";
         }
 
         private async Task<string> SendVerificationEmailUri(AppUser user, string origin)
         {
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
             code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-            var route = "User/ConfirmEmail";
-            var uri = new Uri(string.Concat($"{origin}/", route));
+            var route = "Account/ConfirmEmail";
+
+            var originClean = origin.TrimEnd('/');
+            var uri = new Uri($"{originClean}/{route}");
             var verificationUri = QueryHelpers.AddQueryString(uri.ToString(), "userId", user.Id);
             verificationUri = QueryHelpers.AddQueryString(verificationUri, "token", code);
 

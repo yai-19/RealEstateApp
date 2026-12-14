@@ -1,4 +1,5 @@
 using RealEstateApp.Core.Application.Dtos;
+using RealEstateApp.Core.Application.Dtos.Account;
 using RealEstateApp.Core.Application.Dtos.Cuenta;
 
 namespace RealEstateApp.Core.Application.Interfaces
@@ -15,7 +16,9 @@ namespace RealEstateApp.Core.Application.Interfaces
         Task<RespuestaUsuarioDto?> GetUserByIdAsync(string id);
         Task<(bool Exito, string Mensaje)> ChangeUserStatusAsync(string id, bool status);
         Task<(bool Exito, string Mensaje)> DeleteAgentCascadeAsync(string id);
+        Task<(bool Exito, string Mensaje)> DeleteClientCascadeAsync(string id);
         Task<(bool Exito, string Mensaje)> UpdateAdminOrDeveloperAsync(string id, SolicitudRegistroAdminDto dto);
         Task<(bool Exito, string Mensaje)> UpdateAgentProfileAsync(string id, string nombre, string apellido, string telefono, string? imgUrl);
+        
     }
 }

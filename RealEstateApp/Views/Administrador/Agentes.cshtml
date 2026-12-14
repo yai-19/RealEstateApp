@@ -1,0 +1,55 @@
+@model List<RealEstateApp.Core.Application.Dtos.AgenteDto>
+@{
+    ViewData["Title"] = "Listado de agentes";
+    ViewData["Crumb"] = "Administrador";
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Propiedades</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="4" style="text-align:center; color:var(--text-dim);">No hay agentes registrados.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var agente in Model)
+                {
+                    <tr>
+                        <td style="font-weight:700">@agente.Nombre @agente.Apellido</td>
+                        <td>@agente.CantidadPropiedades</td>
+                        <td>
+                            <span class="badge @(agente.Estado ? "available" : "sold")">
+                                @(agente.Estado ? "Activo" : "Inactivo")
+                            </span>
+                        </td>
+                        <td class="row-actions">
+                            <a class="btn btn-ghost btn-sm" asp-action="CambiarEstadoAgente" asp-route-id="@agente.Id" asp-route-estado="@(!agente.Estado)">
+                                @(agente.Estado ? "Inactivar" : "Activar")
+                            </a>
+                            <form asp-action="EliminarAgente" method="post" style="display:inline;" onsubmit="return confirm('¿Estás seguro de eliminar este agente y todas sus propiedades?');">
+                                <input type="hidden" name="id" value="@agente.Id" />
+                                <button type="submit" class="btn btn-danger btn-sm">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

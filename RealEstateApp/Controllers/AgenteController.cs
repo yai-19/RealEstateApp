@@ -32,9 +32,10 @@ public class AgenteController : Controller
         var res = await _accountService.GetUserByIdAsync(agenteId!);
         if (res == null) return NotFound();
 
-        ViewBag.Telefono = User.FindFirstValue(ClaimTypes.MobilePhone); 
+        ViewBag.Telefono = res.Telefono; 
         ViewBag.Nombre = res.Nombre;
         ViewBag.Apellido = res.Apellido;
+        ViewBag.FotoUrl = res.FotoUrl;
         return View();
     }
 

@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using RealEstateApp.Core.Application.Interfaces;
-using RealEstateApp.Core.Application.Interfaces.Services;
 
 namespace RealEstateApp.Controllers
 {

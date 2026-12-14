@@ -62,6 +62,27 @@ public class AdministradorController : Controller
         return RedirectToAction(nameof(Agentes));
     }
 
+    public async Task<IActionResult> Clientes()
+    {
+        var clientes = await _accountService.GetUsersByRoleAsync("Cliente");
+        return View(clientes);
+    }
+
+    public async Task<IActionResult> CambiarEstadoCliente(string id, bool estado)
+    {
+        var res = await _accountService.ChangeUserStatusAsync(id, estado);
+        TempData["Message"] = res.Mensaje;
+        return RedirectToAction(nameof(Clientes));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> EliminarCliente(string id)
+    {
+        var res = await _accountService.DeleteClientCascadeAsync(id);
+        TempData["Message"] = res.Mensaje;
+        return RedirectToAction(nameof(Clientes));
+    }
+
     public async Task<IActionResult> ListarAdministradores()
     {
         var admins = await _accountService.GetUsersByRoleAsync("Administrador");

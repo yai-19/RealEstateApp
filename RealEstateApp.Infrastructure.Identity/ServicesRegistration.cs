@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
 using RealEstateApp.Core.Application.Interfaces;
+using RealEstateApp.Core.Application.Interfaces.Services;
 using RealEstateApp.Infrastructure.Identity.Contexts;
 using RealEstateApp.Infrastructure.Identity.Entities;
 using RealEstateApp.Infrastructure.Identity.Seeds;
@@ -180,8 +181,9 @@ namespace RealEstateApp.Infrastructure.Identity
             #region Services
             services.AddScoped<AuthService>();
             services.AddScoped<AccountService>();
-            services.AddTransient<RealEstateApp.Core.Application.Interfaces.Services.IServicioCuentas, RealEstateApp.Infrastructure.Identity.Service.ServicioCuentas>();
-            services.AddTransient<RealEstateApp.Core.Application.Interfaces.Services.IAgentService, RealEstateApp.Infrastructure.Identity.Service.AgentService>();
+            
+            services.AddScoped<IAgentService,AgentService>();
+            services.AddScoped<IServicioCuentas, ServicioCuentas>();
             services.AddScoped<IAccountService, AccountService>();
             #endregion
 
@@ -196,9 +198,6 @@ namespace RealEstateApp.Infrastructure.Identity
             var userManager = servicesProvider.GetRequiredService<UserManager<AppUser>>();
             var roleManager = servicesProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
-            await RolesPorDefecto.SeedAsync(userManager, roleManager);
-            await AdminPorDefecto.SeedAsync(userManager, roleManager);
-            await DesarrolladorPorDefecto.SeedAsync(userManager, roleManager);
             await AgentePorDefecto.SeedAsync(userManager, roleManager);
             await ClientePorDefecto.SeedAsync(userManager, roleManager);
         }

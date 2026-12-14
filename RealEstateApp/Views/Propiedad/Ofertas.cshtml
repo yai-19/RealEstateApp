@@ -1,0 +1,90 @@
+@model List<RealEstateApp.Core.Domain.Entities.Oferta>
+@using RealEstateApp.Core.Domain.Common.Enums
+@{
+    ViewData["Title"] = "Gestión de ofertas";
+    ViewData["Crumb"] = "Agente";
+    int propiedadId = ViewBag.PropiedadId != null ? (int)ViewBag.PropiedadId : 0;
+    var clientesMap = ViewBag.ClientesMap as Dictionary<string, RealEstateApp.Core.Application.Dtos.Cuenta.RespuestaUsuarioDto>;
+    var mensajesMap = ViewBag.MensajesMap as Dictionary<string, string>;
+}
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="card panel">
+    <div class="section-title">Ofertas recibidas para la propiedad</div>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Cliente</th>
+                <th>Correo</th>
+                <th>Mensaje / Consulta</th>
+                <th>Fecha</th>
+                <th>Monto (RD$)</th>
+                <th>Estado</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (!Model.Any())
+            {
+                <tr>
+                    <td colspan="7" style="text-align:center; color:var(--text-dim);">No se han recibido ofertas por esta propiedad.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var o in Model)
+                {
+                    var clienteInfo = clientesMap != null && clientesMap.ContainsKey(o.ClienteId) ? clientesMap[o.ClienteId] : null;
+                    var nombreCliente = clienteInfo != null ? $"{clienteInfo.Nombre} {clienteInfo.Apellido}" : "Cliente";
+                    var correoCliente = clienteInfo != null ? clienteInfo.Correo : "N/A";
+                    var mensajeCliente = mensajesMap != null && mensajesMap.ContainsKey(o.ClienteId) ? mensajesMap[o.ClienteId] : "Sin mensaje enviado";
+                    var cls = o.Estado == EstadoOferta.Pendiente ? "pending" : (o.Estado == EstadoOferta.Rechazada ? "rejected" : "accepted");
+
+                    <tr>
+                        <td style="font-weight:700">@nombreCliente</td>
+                        <td style="color:var(--text-dim)">@correoCliente</td>
+                        <td style="font-size:12.5px; color:var(--text-dim); max-width:220px;">@mensajeCliente</td>
+                        <td>@o.Fecha.ToString("dd MMM yyyy, HH:mm")</td>
+                        <td style="font-weight:700">RD$ @o.Monto.ToString("N0")</td>
+                        <td><span class="badge @cls">@o.Estado</span></td>
+                        <td>
+                            @if (o.Estado == EstadoOferta.Pendiente)
+                            {
+                                <div class="row-actions">
+                                    <form asp-action="AceptarOferta" method="post" style="display:inline;">
+                                        <input type="hidden" name="ofertaId" value="@o.Id" />
+                                        <input type="hidden" name="propiedadId" value="@propiedadId" />
+                                        <button type="submit" class="btn btn-gold btn-sm">Aceptar</button>
+                                    </form>
+                                    <form asp-action="RechazarOferta" method="post" style="display:inline;">
+                                        <input type="hidden" name="ofertaId" value="@o.Id" />
+                                        <input type="hidden" name="propiedadId" value="@propiedadId" />
+                                        <button type="submit" class="btn btn-danger btn-sm">Rechazar</button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <span style="color:var(--text-faint);font-size:12px">Sin acciones</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+    
+    <div class="field-hint" style="margin-top:14px;">Al aceptar una oferta, las demás ofertas pendientes se rechazan automáticamente y la propiedad pasa a estado Vendida.</div>
+    <div style="margin-top:14px;">
+        <a class="btn btn-ghost" asp-action="Mantenimiento">Volver a mantenimiento</a>
+    </div>
+</div>
